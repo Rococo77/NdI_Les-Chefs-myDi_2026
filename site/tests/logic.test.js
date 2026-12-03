@@ -5,6 +5,7 @@ import { placesAffichees, placesCorrigees, doublons } from '../src/lib/detective
 import { empreinte } from '../src/lib/hash.js'
 import { RESERVATIONS, CAPACITE } from '../src/data/visite.js'
 import { ENIGMES } from '../src/data/escape.js'
+import { ANOMALIES, PLAQUES_3D, examiner } from '../src/lib/enquete.js'
 
 // Générateur déterministe pour des tests reproductibles.
 function lcg (seed = 42) {
@@ -65,4 +66,17 @@ test('collection : filtres texte (sans accents), salle et période', async () =>
   const a = oeuvreDuJour(OEUVRES, new Date(2026, 11, 3, 8))
   assert.equal(oeuvreDuJour(OEUVRES, new Date(2026, 11, 3, 23)), a)
   assert.notEqual(oeuvreDuJour(OEUVRES, new Date(2026, 11, 4, 8)), a)
+})
+
+test('enquête : seules les vraies failles comptent, la faille 3D seulement en 3D', async () => {
+  const { OEUVRES } = await import('../src/data/salles.js')
+  assert.equal(Object.keys(ANOMALIES).length, 6)
+  for (const id of ['arn', 'webb', 'mars', 'horloge', 'salle0']) assert.equal(examiner(id, []), 'trouvee')
+  assert.equal(examiner('crispr', []), 'rien')
+  assert.equal(examiner('lune', []), 'rien')
+  assert.equal(examiner('lune', [], '3d'), 'trouvee')
+  assert.equal(examiner('arn', ['arn']), 'deja')
+  // La faille 3D existe bien : la plaque 3D diffère du cartel.
+  const lune = OEUVRES.find(o => o.id === 'lune')
+  assert.notEqual(String(lune.annee), PLAQUES_3D.lune)
 })

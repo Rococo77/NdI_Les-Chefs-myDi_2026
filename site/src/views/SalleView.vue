@@ -1,11 +1,13 @@
 <script setup>
-import { computed, defineAsyncComponent, onMounted, onBeforeUnmount } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onBeforeUnmount, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { SALLES, OEUVRES, salleParId } from '../data/salles.js'
 import { useCarnet } from '../composables/useCarnet.js'
 import { signaler } from '../composables/useMascotte.js'
 import MiroirWebb from '../components/MiroirWebb.vue'
 import GravurePicto from '../components/GravurePicto.vue'
+import TexteDecode from '../components/TexteDecode.vue'
+import SignalAnomalie from '../components/SignalAnomalie.vue'
 import { horsRaccourci } from '../composables/useRaccourcis.js'
 
 // L'escape game n'est téléchargé que dans la salle qui l'expose.
@@ -18,13 +20,19 @@ const index = computed(() => SALLES.indexOf(salle.value))
 const oeuvres = computed(() => OEUVRES.filter(o => o.salle === salle.value))
 
 const carnet = useCarnet()
-function sauver (o) {
-  carnet.basculer(o.id)
-  if (!carnet.estSauve(o.id)) return
+// Un souvenir du futur reste effacé tant que le visiteur ne l'a pas ravivé. Ravivé = sauvé dans le carnet.
+const ravives = reactive(new Set())
+const lisible = o => !o.futur || carnet.estSauve(o.id)
+async function raviver (o) {
+  ravives.add(o.id)
+  if (!carnet.estSauve(o.id)) carnet.basculer(o.id)
   const n = carnet.nombre.value
   signaler('souvenir', n === carnet.total
-    ? `Les ${n} souvenirs du futur sont à l’abri. Merci, ils ne s’effaceront plus.`
-    : `Souvenir sauvé : ${n} sur ${carnet.total}. Les autres s’effacent encore.`, 2)
+    ? `Les ${n} souvenirs sont revenus. Une lettre de 2046 t’attend sur l’accueil.`
+    : `Souvenir ravivé : ${n} sur ${carnet.total}. Les autres s’effacent encore.`, 2)
+  // Le bouton disparaît : le focus va au texte retrouvé.
+  await nextTick()
+  document.getElementById(`texte-${o.id}`)?.focus({ preventScroll: true })
 }
 const voisine = d => SALLES[(index.value + d + SALLES.length) % SALLES.length]
 
@@ -44,23 +52,28 @@ onBeforeUnmount(() => removeEventListener('keydown', clavier))
     <p class="lead">{{ salle.accroche }}</p>
 
     <div class="oeuvres">
-      <section v-for="o in oeuvres" :id="o.id" :key="o.id" class="oeuvre" :class="{ futur: o.futur, sauve: o.futur && carnet.estSauve(o.id) }" :aria-labelledby="`titre-${o.id}`">
-        <div>
-          <p class="annee">{{ o.annee }}</p>
-          <p class="lieu">{{ o.lieu }}</p>
-          <p v-if="o.futur" class="statut">Souvenir du futur</p>
-        </div>
-        <div>
-          <h2 :id="`titre-${o.id}`">{{ o.titre }}</h2>
-          <p>{{ o.texte }}</p>
-          <p v-if="o.plaque" class="plaque">{{ o.plaque }}</p>
-          <button v-if="o.futur" type="button" class="secondary sauver" :aria-pressed="carnet.estSauve(o.id)" @click="sauver(o)">
-            Sauver ce souvenir
-          </button>
-        </div>
-        <div class="vitrine-oeuvre">
+      <section
+        v-for="o in oeuvres" :id="o.id" :key="o.id" class="oeuvre"
+        :class="{ futur: o.futur, efface: !lisible(o) }" :aria-labelledby="`titre-${o.id}`"
+      >
+        <div class="medaillon" :class="{ futur: o.futur }">
           <MiroirWebb v-if="o.illu === 'webb'" />
           <GravurePicto v-else-if="o.picto" :nom="o.picto" />
+        </div>
+        <div class="cartel-oeuvre">
+          <p class="meta"><span class="annee">{{ o.annee }}</span> <span class="lieu">{{ o.lieu }}</span></p>
+          <h2 :id="`titre-${o.id}`">{{ o.titre }}</h2>
+          <template v-if="lisible(o)">
+            <TexteDecode :id="`texte-${o.id}`" :texte="o.texte" :anime="ravives.has(o.id)" />
+            <p v-if="o.plaque" class="plaque">{{ o.plaque }}</p>
+            <p v-if="o.futur" class="statut">Souvenir du futur, ravivé et sauvé dans ton carnet</p>
+            <SignalAnomalie :cible="o.id" />
+          </template>
+          <div v-else class="brume">
+            <div class="brouillard" aria-hidden="true"><span /><span /><span /></div>
+            <p class="statut">Souvenir du futur. Il s’efface…</p>
+            <button type="button" class="raviver" @click="raviver(o)">Raviver ce souvenir</button>
+          </div>
         </div>
       </section>
     </div>

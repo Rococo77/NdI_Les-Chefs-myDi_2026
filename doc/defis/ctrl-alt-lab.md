@@ -25,6 +25,13 @@ Trois cartes avec la valeur courante, le seuil et une courbe des 40 dernières m
 - Bandeau d'état : « climatisation et volets activés automatiquement » (action automatique tant que le seuil est dépassé).
 - Journal des 5 dernières alertes, message de Mnémo.
 
+## Dans le musée en 3D
+
+Chaque salle du musée 3D a son boîtier Gardien-Air, accroché près de l'entrée :
+- l'écran du boîtier affiche les trois mesures en direct (même simulation, décalée d'une salle à l'autre) et un voyant vert ou rouge ;
+- en cas de dépassement, l'action automatique se voit dans la salle : lumière baissée et refroidie (volets fermés, climatisation) ;
+- le cartel de la salle reprend les mesures, l'alerte, un bouton « Simuler un dépassement » et un bouton de pause (RGAA 13.8).
+
 ## Bouton « Simuler un dépassement »
 
 Injecte un pic d'humidité qui franchit le seuil à la mesure suivante (immédiate).

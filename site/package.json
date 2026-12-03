@@ -11,6 +11,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "three": "^0.187.0",
     "vue": "^3.5.47",
     "vue-router": "^5.6.1"
   },

@@ -4,19 +4,21 @@
 ![Vue 3](https://img.shields.io/badge/Vue-3.5-42b883)
 ![Podman](https://img.shields.io/badge/conteneur-Podman-892ca0)
 ![RGAA 4.1](https://img.shields.io/badge/RGAA_4.1-0_violation_axe-2e7d32)
-![JS initial](https://img.shields.io/badge/JS_initial-~43_Ko_gzip-246474)
+![JS initial](https://img.shields.io/badge/JS_initial-~45_Ko_gzip-246474)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-lightgrey)](LICENSE)
 
 Équipe **Les Chefs myDi\*\***. Sujet national 2026 : *le musée des réussites de l'Humanité (2006 → 2046)*.
 
-De retour de 2046, nous exposons les inventions et aventures humaines de 2006 à 2046 dans un musée en ligne
-sobre, accessible et sans traceur.
+Une requête absurde à une IA, et le visiteur est projeté en 2046. Revenu en 2026, ses souvenirs du futur
+s'effacent : il parcourt un musée en 3D pour les raviver avant qu'ils disparaissent. Sobre, accessible, sans traceur.
 
 ![Accueil du musée : frise 2006 à 2046, plan des salles et la mascotte Mnémo](doc/captures/accueil.png)
 
 | Une salle : cartels et gravures au trait | Laboratoire de conservation (Ctrl+Alt+Lab) | Visite guidée (Data Detective) |
 |---|---|---|
 | ![Salle Vivant et Santé : chaque œuvre a son cartel et sa gravure SVG](doc/captures/salle.png) | ![Capteur Gardien-Air : mesures en direct, seuils et alertes](doc/captures/labo.png) | ![Contrôle des places réservées et journal des décisions](doc/captures/visite.png) |
+
+![Musée en 3D : l'atrium à verrière, la sphère de mémoire, les portes des salles et la vitrine des Nuitudiants](doc/captures/musee3d.png)
 
 ## Lancer le projet (Podman)
 
@@ -52,9 +54,9 @@ Node ≥ 22.12 requis.
 ```
 site/                 front Vue 3 + Vite (aucun backend)
   src/data/           contenus du musée, réservations, énigmes
-  src/lib/            logique pure et testée (simulation capteur, contrôle, empreinte)
+  src/lib/            logique pure et testée (simulation capteur, contrôle, empreinte), scène three.js
   src/composables/    stockage local, canal d'événements de la mascotte
-  src/components/     mascotte Mnémo, escape game, horloge, miroir Webb
+  src/components/     prologue, mascotte Mnémo, escape game, texte décodé, miroir Webb
   src/views/          une vue par page, chargée à la demande
   tests/              tests node:test
 nginx/default.conf    serveur statique : gzip, cache, en-têtes de sécurité
@@ -66,16 +68,23 @@ doc/                  énoncés, sélection, notes de rendu des défis, captures
 
 ## Fonctionnalités
 
+- **Prologue** : première visite, une requête à une IA déclenche un saut en 2046 (trois visions) puis le retour en 2026. Rejouable depuis l'accueil, passable à tout moment.
+- **Musée en 3D** (`/immersion`, three.js) : un atrium et quatre salles, médaillons gravés, boîtiers Gardien-Air, poussière de mémoire. Navigation aux flèches, aux boutons, à la liste ou au clic. La scène est décorative : le cartel et les commandes portent tout le contenu pour les lecteurs d'écran. three.js n'est chargé que sur cette page.
 - **4 salles thématiques**, 20 œuvres : faits réels 2006-2026 et souvenirs du futur 2026-2046, chacune avec sa gravure.
+- **Navigation mobile** : menu burger (bouton à `aria-expanded`, Échap referme et rend le focus).
 - **Collection complète** (`/collection`) : recherche sans accents, filtres par salle et par période, filtres conservés dans l'adresse.
-- **Carnet de souvenirs** : « vos souvenirs du futur s'effacent ». Chaque souvenir sauvé reprend ses couleurs, la progression s'affiche sur l'accueil.
+- **Atrium et salles** : la 3D est un vrai bâtiment, un atrium à verrière et colonnes, avec les 4 salles ouvertes sur ses côtés. La caméra entre et sort par les portes.
+- **Vitrine des Nuitudiants** : depuis l'atrium, le visiteur dépose la réussite qu'il veut voir en 2046 ; elle est exposée sur le mur de l'atrium (gardée dans le navigateur).
+- **Carnet d'enquête** : un bouton « Quelque chose cloche ? » sur chaque cartel ; l'accueil suit les failles de mémoire trouvées, sans les dévoiler.
+- **Gardien-Air dans chaque salle 3D** : boîtier mural à écran et voyant, mesures en direct ; un dépassement baisse et refroidit la lumière de la salle.
+- **Souvenirs à raviver** : les 8 œuvres du futur sont dans la brume. Les raviver (en 3D ou en salle) révèle leur texte ; à 8 sur 8, une lettre de 2046 s'ouvre sur l'accueil.
 - **Exposition éphémère du jour** : une œuvre différente mise en avant chaque jour.
 - **Visite guidée**, **laboratoire de conservation**, **vitrine verrouillée** et **Mnémo** : voir les défis ci-dessous.
 
 ## Éco-conception (par défaut)
 
 - Aucune image matricielle : 20 gravures au trait en SVG (un seul chemin chacune, quelques centaines d'octets), polices système, aucune ressource tierce.
-- Code découpé par page : environ 43 Ko compressés au premier chargement, puis 0,4 à 2 Ko par page.
+- Code découpé par page : environ 45 Ko compressés au premier chargement, puis 0,4 à 2 Ko par page. La 3D (138 Ko) n'est téléchargée que si le visiteur entre dans le musée en 3D ; rendu à la demande, en pause hors écran, résolution plafonnée.
 - Fichiers versionnés mis en cache un an (`immutable`), HTML revalidé, compression gzip.
 - Thème sombre automatique, animations coupées si `prefers-reduced-motion`.
 - Image finale : nginx alpine, sans Node, 64 Mo de RAM maximum.

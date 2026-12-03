@@ -10,6 +10,7 @@ const routes = [
     component: () => import('./views/SalleView.vue'),
     beforeEnter: to => (salleParId(to.params.id) ? true : { name: 'introuvable', params: { chemin: to.path.slice(1).split('/') } })
   },
+  { path: '/immersion', name: 'immersion', component: () => import('./views/ImmersionView.vue'), meta: { titre: 'Visite en 3D' } },
   { path: '/collection', name: 'collection', component: () => import('./views/CollectionView.vue'), meta: { titre: 'Collection complète' } },
   { path: '/visite', name: 'visite', component: () => import('./views/VisiteView.vue'), meta: { titre: 'Visite guidée' } },
   { path: '/labo', name: 'labo', component: () => import('./views/LaboView.vue'), meta: { titre: 'Laboratoire de conservation' } },

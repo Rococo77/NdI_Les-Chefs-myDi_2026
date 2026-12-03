@@ -34,7 +34,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { font-family: var(--sans); font-size: 106.25%; line-height: 1.6; background: var(--mur); color: var(--encre); -webkit-text-size-adjust: 100%; }
-body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+body { margin: 0; overflow-x: clip; min-height: 100vh; display: flex; flex-direction: column; }
 main { flex: 1; width: min(70rem, 100% - 2.5rem); margin: 0 auto; padding: 2rem 0 6rem; }
 main:focus { outline: none; }
 svg { max-width: 100%; }
@@ -82,48 +82,9 @@ h3 { font-size: 1.2rem; margin: 0 0 .4rem; }
 .frise .futur .an { color: var(--memoire); font-style: italic; }
 .frise .futur::before { border-style: dashed; border-color: var(--memoire); opacity: .6; }
 
-/* Plan du musée */
-.plan { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); border-top: 1px solid var(--filet); max-width: none; }
-.plan li { padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--filet); max-width: none; }
-.plan a { font-family: var(--serif); font-size: 1.25rem; color: var(--encre); text-decoration-color: var(--laiton); }
-.plan p { margin: .3rem 0 0; color: var(--encre-douce); font-size: .95rem; }
-.plan .compte { font-size: .85rem; }
-
-.encarts { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); padding: 0; list-style: none; max-width: none; }
-.encart { background: var(--vitrine); border: 1px solid var(--filet); border-radius: var(--r); padding: 1.25rem; max-width: none; }
-.encart h3 { margin-bottom: .25rem; }
-.encart p { margin: .25rem 0 .75rem; }
 .chiffre { font-family: var(--serif); font-size: 2.2rem; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
 
 /* Cartels d'œuvres */
-.oeuvres { display: grid; gap: 2.25rem; margin-top: 2rem; }
-.oeuvre { display: grid; grid-template-columns: 6.5rem 1fr 8.5rem; gap: 0 1.5rem; padding-left: 1rem; border-left: 3px solid var(--laiton); }
-.oeuvre .annee { font-family: var(--serif); font-size: 2rem; line-height: 1; font-variant-numeric: lining-nums; color: var(--encre); margin: 0; }
-.oeuvre .lieu { font-size: .85rem; color: var(--encre-douce); margin: .4rem 0 0; }
-.oeuvre h2 { margin: 0 0 .35rem; font-size: 1.35rem; }
-.oeuvre p { margin: 0 0 .5rem; }
-.oeuvre.futur { border-left-style: dashed; border-left-color: var(--memoire); }
-.oeuvre.futur .annee { color: var(--memoire); }
-.statut { font-size: .8rem; color: var(--memoire); margin: .4rem 0 0; }
-.plaque { font-size: .82rem; color: var(--encre-douce); font-style: italic; }
-/* Gravures au trait : laiton pour le passé, couleur « mémoire » pour les souvenirs du futur. */
-.gravure { display: block; width: 100%; height: auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.vitrine-oeuvre { align-self: start; aspect-ratio: 1; display: grid; place-items: center; padding: 1.1rem; color: var(--laiton); background: var(--vitrine); border: 1px solid var(--filet); border-radius: var(--r); }
-.oeuvre.futur .vitrine-oeuvre { color: var(--memoire); border-style: dashed; }
-.vitrine-oeuvre .illu { width: 100%; margin: 0; }
-.plan .gravure { width: 2.75rem; color: var(--laiton); margin-bottom: .6rem; }
-.illu { display: block; width: 7rem; height: auto; margin: .25rem 0 .75rem; }
-@media (max-width: 48rem) {
-  .oeuvre { grid-template-columns: 6.5rem 1fr; }
-  .vitrine-oeuvre { grid-column: 2; width: 6rem; padding: .7rem; margin-top: .5rem; }
-}
-@media (max-width: 34rem) {
-  .oeuvre { grid-template-columns: 1fr; }
-  .vitrine-oeuvre { grid-column: 1; }
-  .oeuvre .annee { font-size: 1.6rem; }
-  .oeuvre .lieu { margin-bottom: .5rem; }
-}
-
 .voisines { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--filet); }
 
 /* Sections de travail (labo, visite, escape) */
@@ -136,8 +97,8 @@ button, .btn {
   padding: .5rem 1rem; border-radius: var(--r); text-decoration: none; display: inline-block; min-height: 2.75rem;
 }
 button:hover { background: var(--memoire); border-color: var(--memoire); }
-button.secondary { background: transparent; color: var(--encre); }
-button.secondary:hover { border-color: var(--memoire); color: var(--memoire); background: transparent; }
+button.secondary, .btn.secondary { background: transparent; color: var(--encre); }
+button.secondary:hover, .btn.secondary:hover { border-color: var(--memoire); color: var(--memoire); background: transparent; }
 button:disabled { opacity: .5; cursor: not-allowed; }
 input[type="text"], textarea {
   font: inherit; color: inherit; background: var(--mur); border: 1px solid var(--encre-douce); border-radius: var(--r); padding: .5rem .7rem; width: 100%; min-height: 2.75rem;
@@ -203,15 +164,6 @@ pre { background: var(--mur); border: 1px solid var(--filet); border-radius: var
   @keyframes apparait { from { opacity: 0; transform: translateY(6px); } }
 }
 
-/* Carnet : un souvenir du futur non sauvé pâlit (la gravure seulement, le texte garde son contraste). */
-.oeuvre.futur .gravure { opacity: .4; }
-.oeuvre.futur.sauve .gravure { opacity: 1; }
-.sauver { margin-top: .5rem; }
-.sauver::before { content: ""; display: inline-block; width: .85rem; height: .85rem; margin-right: .5rem; vertical-align: -.1rem; border: 2px solid currentColor; border-radius: 50%; }
-.sauver[aria-pressed="true"] { border-color: var(--memoire); color: var(--memoire); }
-.sauver[aria-pressed="true"]::before { background: currentColor; box-shadow: inset 0 0 0 2px var(--mur); }
-@media (prefers-reduced-motion: no-preference) { .oeuvre.futur .gravure { transition: opacity .6s ease; } }
-
 /* Collection */
 .filtres { display: grid; gap: 0 1.5rem; grid-template-columns: 2fr 1.4fr; align-items: end; max-width: none; }
 .filtres fieldset { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; border: 0; padding: 0; margin: 1rem 0 0; }
@@ -219,138 +171,368 @@ pre { background: var(--mur); border: 1px solid var(--filet); border-radius: var
 .filtres label.case { margin: 0; min-height: 2.75rem; }
 input[type="search"], select { font: inherit; color: inherit; background: var(--mur); border: 1px solid var(--encre-douce); border-radius: var(--r); padding: .5rem .7rem; width: 100%; min-height: 2.75rem; }
 .resultat { color: var(--encre-douce); margin: 1.5rem 0 .5rem; }
-.catalogue { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); max-width: none; }
-.catalogue li { display: grid; grid-template-columns: 5rem 1fr; gap: 1rem; align-items: start; padding: 1rem 0; border-top: 1px solid var(--filet); max-width: none; }
-.catalogue .vitrine-oeuvre { padding: .7rem; }
-.catalogue .annee { font-family: var(--serif); font-size: 1.4rem; line-height: 1; margin: 0 0 .3rem; }
-.catalogue .futur .annee { color: var(--memoire); }
-.catalogue .futur .vitrine-oeuvre { color: var(--memoire); border-style: dashed; }
-.catalogue h2 { font-size: 1.1rem; margin: 0 0 .25rem; }
-.catalogue .lieu { font-size: .85rem; color: var(--encre-douce); margin: 0; }
 @media (max-width: 34rem) { .filtres { grid-template-columns: 1fr; } }
 
 
-/* ===== Bento léger, relief doux =====
-   Tuiles claires posées sur le mur : reflet en haut, ombre courte + ombre diffuse. Les gravures sont dans une niche creusée. */
+/* ===== Relief doux : objets modelés comme de l'argile, posés sur le mur du musée =====
+   Une seule source de lumière en haut à gauche : reflet clair d'un côté, ombre portée de l'autre.
+   Les médaillons sont bombés, les rails et les champs sont creusés. Pas de grille de cartes : un parcours. */
 :root {
-  --mur: #f1f4f1;
-  --vitrine: #ffffff;
-  --filet: #dde3df;
-  --r: 10px;
-  --r-tuile: 1.25rem;
-  --reflet: inset 0 1px 0 rgb(255 255 255 / .9);
-  --relief: var(--reflet), 0 1px 2px rgb(24 33 29 / .06), 0 10px 28px -12px rgb(24 33 29 / .18);
-  --relief-haut: var(--reflet), 0 2px 4px rgb(24 33 29 / .06), 0 18px 36px -14px rgb(24 33 29 / .24);
-  --creux: inset 0 2px 6px rgb(24 33 29 / .08), inset 0 -1px 0 rgb(255 255 255 / .8);
-  --tuile-fond: linear-gradient(180deg, #ffffff, #f8faf8);
+  --mur: #eceee9;
+  --vitrine: #f4f6f2;
+  --filet: #d6dbd5;
+  --r: 999px;
+  --argile: linear-gradient(145deg, #f7f9f5, #dfe3dc);
+  --bombe: -8px -8px 18px rgb(255 255 255 / .9), 10px 12px 26px rgb(56 68 60 / .2);
+  --bombe-doux: -4px -4px 10px rgb(255 255 255 / .85), 5px 6px 14px rgb(56 68 60 / .18);
+  --creux: inset 5px 5px 12px rgb(56 68 60 / .16), inset -5px -5px 12px rgb(255 255 255 / .9);
+  --or: radial-gradient(circle at 32% 28%, #fbecc0, #d7b248 42%, #8a6714 100%);
+  --sarcelle: radial-gradient(circle at 32% 28%, #d4f0f5, #4c9db0 45%, #1c4c58 100%);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --mur: #111714;
-    --vitrine: #1a221f;
-    --filet: #2a3530;
-    --reflet: inset 0 1px 0 rgb(255 255 255 / .06);
-    --relief: var(--reflet), 0 1px 2px rgb(0 0 0 / .4), 0 12px 30px -12px rgb(0 0 0 / .6);
-    --relief-haut: var(--reflet), 0 2px 4px rgb(0 0 0 / .4), 0 20px 40px -14px rgb(0 0 0 / .7);
-    --creux: inset 0 2px 8px rgb(0 0 0 / .45), inset 0 -1px 0 rgb(255 255 255 / .04);
-    --tuile-fond: linear-gradient(180deg, #1d2622, #18201c);
+    --mur: #1a201d;
+    --vitrine: #1f2622;
+    --filet: #2c3631;
+    --argile: linear-gradient(145deg, #232b27, #151a17);
+    --bombe: -7px -7px 16px rgb(255 255 255 / .04), 10px 12px 26px rgb(0 0 0 / .6);
+    --bombe-doux: -4px -4px 10px rgb(255 255 255 / .035), 6px 7px 16px rgb(0 0 0 / .55);
+    --creux: inset 5px 5px 12px rgb(0 0 0 / .55), inset -4px -4px 10px rgb(255 255 255 / .035);
   }
 }
 
-.tuile, .panneau, .encart, .oeuvre, .catalogue li, .mascotte-bulle {
-  background: var(--tuile-fond); border: 1px solid var(--filet); border-radius: var(--r-tuile); box-shadow: var(--relief);
+/* Gravures et médaillons */
+.gravure { display: block; width: 100%; height: auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.medaillon, .vitrine-oeuvre {
+  flex: none; width: 8.5rem; aspect-ratio: 1; display: grid; place-items: center; padding: 1.6rem; border-radius: 50%;
+  color: var(--laiton); background: var(--argile); box-shadow: var(--bombe);
 }
-.panneau { padding: 1.5rem 1.75rem; }
-.tuile { padding: 1.5rem; position: relative; max-width: none; }
-.tuile > h2:first-child, .tuile > h3:first-child { margin-top: 0; }
-.tuile h2 { font-size: 1.15rem; font-family: var(--sans); font-weight: 600; letter-spacing: 0; }
+.medaillon > *, .vitrine-oeuvre > * { filter: drop-shadow(1px 1px 0 rgb(255 255 255 / .7)) drop-shadow(-1px -1px 0 rgb(56 68 60 / .18)); }
+.medaillon.futur, .futur > .medaillon, .futur .vitrine-oeuvre { color: var(--memoire); }
+.medaillon.petit { width: 4.5rem; padding: .9rem; box-shadow: var(--bombe-doux); }
+.medaillon.grand { width: 11rem; padding: 2.2rem; }
+.medaillon .illu, .vitrine-oeuvre .illu { width: 100%; margin: 0; filter: none; }
+.illu { display: block; width: 7rem; height: auto; margin: .25rem 0 .75rem; }
 
-/* Grilles bento */
-.bento { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; max-width: none; }
-.bento-une { grid-template-columns: repeat(12, 1fr); grid-auto-rows: minmax(9rem, auto); margin-bottom: 1rem; }
-.tuile-hero { grid-column: span 8; grid-row: span 2; padding: 2.25rem 2.25rem 1.75rem; display: flex; flex-direction: column; }
-.tuile-hero h1 { margin-top: 0; }
-.tuile-hero .frise { margin-top: auto; padding-top: 1.5rem; }
-.tuile-carnet, .tuile-jour { grid-column: span 4; display: flex; flex-direction: column; gap: .5rem; }
-.tuile-carnet a, .tuile-jour a { margin-top: auto; }
-.jauge-texte { margin: 0; color: var(--encre-douce); }
-.jauge-texte .chiffre { color: var(--encre); margin-right: .15rem; }
-.jauge { height: .6rem; border-radius: 1rem; background: var(--mur); box-shadow: var(--creux); overflow: hidden; }
-.jauge span { display: block; height: 100%; min-width: .6rem; border-radius: inherit; background: linear-gradient(90deg, var(--memoire), var(--laiton)); }
-.jour { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; align-items: center; }
-.jour p { margin: 0; font-family: var(--serif); font-size: 1.15rem; line-height: 1.3; }
-.jour .annee { display: block; font-size: .9rem; font-family: var(--sans); color: var(--laiton); }
-.tuile-jour.futur .annee, .tuile-jour.futur .vitrine-oeuvre { color: var(--memoire); }
-.jour .vitrine-oeuvre { padding: .65rem; }
-
-.plan { grid-template-columns: repeat(4, 1fr); border: 0; }
-.plan li { padding: 1.4rem; border: 1px solid var(--filet); }
-.plan li:first-child { grid-column: span 2; grid-row: span 2; padding: 2rem; }
-.plan li:first-child .gravure { width: 6rem; margin-bottom: 1.25rem; }
-.plan li:first-child a { font-size: 1.6rem; }
-.apercu { display: flex; gap: .6rem; margin-top: auto; padding-top: 1.5rem; }
-.apercu .gravure { width: 3.25rem; padding: .55rem; margin: 0; border-radius: var(--r); background: var(--mur); box-shadow: var(--creux); }
-.apercu .gravure.futur { color: var(--memoire); }
-.plan li:first-child { display: flex; flex-direction: column; }
-.tuile-oubliee { background: transparent; box-shadow: none; border-style: dashed; }
-.plan .tuile-oubliee .gravure { color: var(--encre-douce); }
-.encarts { grid-template-columns: repeat(3, 1fr); }
-
-/* Toute la tuile est cliquable par son lien (le lien reste le seul élément focalisable). */
-.plan li a::after, .encart a::after, .tuile-jour a::after, .catalogue h2 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-.plan li, .encart, .catalogue li { position: relative; }
-@media (prefers-reduced-motion: no-preference) {
-  .plan li, .encart, .tuile-jour, .catalogue li { transition: transform .2s ease, box-shadow .2s ease; }
-  .plan li:hover, .encart:hover, .tuile-jour:hover, .catalogue li:hover { transform: translateY(-3px); box-shadow: var(--relief-haut); }
+/* Boutons : pastilles d'argile, enfoncées au clic */
+button, .btn {
+  border: 0; border-radius: var(--r); padding: .7rem 1.4rem; color: #fff; background: linear-gradient(145deg, #2f7a8c, #1d5664);
+  box-shadow: -3px -3px 8px rgb(255 255 255 / .55), 5px 6px 14px rgb(29 86 100 / .35), inset 0 1px 0 rgb(255 255 255 / .25);
 }
-.plan li:focus-within, .encart:focus-within, .tuile-jour:focus-within, .catalogue li:focus-within { box-shadow: var(--relief-haut); }
+button:hover, .btn:hover { background: linear-gradient(145deg, #34879b, #1f5e6d); color: #fff; }
+button.secondary { color: var(--encre); background: var(--argile); box-shadow: var(--bombe-doux); border: 0; }
+button.secondary:hover { color: var(--memoire); background: var(--argile); }
+button:active, .btn:active { box-shadow: var(--creux); transform: translateY(1px); }
+@media (prefers-color-scheme: dark) {
+  button, .btn { color: #0e1714; background: linear-gradient(145deg, #8fd0de, #5ea9ba); box-shadow: -3px -3px 8px rgb(255 255 255 / .04), 5px 6px 14px rgb(0 0 0 / .5); }
+  button:hover, .btn:hover { color: #0e1714; background: linear-gradient(145deg, #a3dbe7, #6db6c6); }
+}
+input[type="text"], input[type="search"], select, textarea { border: 0; border-radius: 1rem; background: var(--mur); box-shadow: var(--creux); padding: .65rem 1rem; }
+.status { border-radius: 1rem; border: 0; box-shadow: var(--creux); }
 
-/* Niches des gravures : creusées dans la tuile */
-.vitrine-oeuvre { background: var(--mur); border: 0; box-shadow: var(--creux); border-radius: calc(var(--r-tuile) - .35rem); }
-.oeuvre.futur .vitrine-oeuvre, .catalogue .futur .vitrine-oeuvre { border: 0; outline: 1px dashed color-mix(in srgb, var(--memoire) 55%, transparent); outline-offset: -6px; }
+/* Panneaux de travail (labo, visite, escape) : plaques bombées */
+.panneau, .mascotte-bulle { background: var(--argile); border: 0; border-radius: 1.75rem; box-shadow: var(--bombe); }
+.panneau { padding: 1.75rem 2rem; }
+.mascotte-btn { border: 0; background: var(--or); color: #3b2c05; box-shadow: var(--bombe); }
+.mascotte-btn:hover { background: var(--or); color: #3b2c05; }
 
-/* Salles : chaque cartel devient une tuile */
-.oeuvres { gap: 1rem; }
-.oeuvre { padding: 1.5rem 1.5rem 1.5rem 1.25rem; border-left: 1px solid var(--filet); }
-.oeuvre::before { content: ""; position: absolute; left: 0; top: 1.5rem; bottom: 1.5rem; width: 3px; border-radius: 0 3px 3px 0; background: var(--laiton); }
-.oeuvre { position: relative; }
-.oeuvre.futur { border-left-style: solid; border-left-color: var(--filet); }
-.oeuvre.futur::before { background: repeating-linear-gradient(180deg, var(--memoire) 0 6px, transparent 6px 11px); }
-
-/* Catalogue */
-.catalogue { gap: 1rem; }
-.catalogue li { padding: 1.1rem; border-top: 1px solid var(--filet); }
-
-/* Boutons en relief, enfoncés quand ils sont actifs */
-button, .btn { border-radius: var(--r); box-shadow: inset 0 1px 0 rgb(255 255 255 / .15), 0 1px 2px rgb(0 0 0 / .15), 0 4px 10px -4px rgb(0 0 0 / .3); }
-button.secondary { background: var(--tuile-fond); box-shadow: var(--relief); border-color: var(--filet); }
-button.secondary:hover { border-color: var(--memoire); }
-button:active, button[aria-pressed="true"] { box-shadow: var(--creux); transform: translateY(1px); }
-input[type="text"], input[type="search"], select, textarea { border-radius: var(--r); box-shadow: var(--creux); border-color: var(--filet); background: var(--mur); }
-.status { border-radius: var(--r); }
-
-/* En-tête : navigation en pastilles */
+/* En-tête : navigation creusée, page courante en relief */
 .site-header { border-bottom: 0; }
-.nav ul { gap: .25rem; padding: .3rem; border-radius: 999px; background: var(--mur); box-shadow: var(--creux); }
-.nav a { display: block; padding: .35rem .9rem; border: 0; border-radius: 999px; }
-.nav a:hover { background: color-mix(in srgb, var(--vitrine) 60%, transparent); }
-.nav a[aria-current="page"] { background: var(--tuile-fond); box-shadow: var(--relief); color: var(--encre); }
-.mascotte-btn { box-shadow: var(--relief-haut); }
+.nav ul { gap: .2rem; padding: .35rem; border-radius: 999px; background: var(--mur); box-shadow: var(--creux); }
+.nav a { display: block; padding: .4rem .95rem; border: 0; border-radius: 999px; }
+.nav a:hover { color: var(--memoire); }
+.nav a[aria-current="page"] { background: var(--argile); box-shadow: var(--bombe-doux); }
+.site-footer { border-top: 0; }
 
+/* Scène d'accueil : le récit à gauche, le portail temporel à droite */
+.scene { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2rem; align-items: center; min-height: min(36rem, 80vh); }
+.horodatage { font-size: .9rem; color: var(--memoire); margin: 0 0 .5rem; font-variant-numeric: tabular-nums; }
+.scene h1 { font-size: clamp(2.2rem, 1.2rem + 4vw, 4.2rem); max-width: 14ch; margin: 0 0 1.25rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.75rem; }
+
+.portail { position: relative; width: min(100%, 26rem); aspect-ratio: 1; justify-self: center; }
+.portail .anneau {
+  position: absolute; inset: 0; border-radius: 50%; background: var(--argile); box-shadow: var(--bombe);
+}
+.portail .anneau::before {
+  content: ""; position: absolute; inset: 12%; border-radius: 50%; box-shadow: var(--creux);
+  background: conic-gradient(from 0deg, #d7b248, #4c9db0, #1c4c58, #4c9db0, #d7b248);
+  -webkit-mask: radial-gradient(circle, transparent 54%, #000 55.5%); mask: radial-gradient(circle, transparent 54%, #000 55.5%);
+}
+.portail .coeur {
+  position: absolute; inset: 31%; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff 0, #cdeef4 18%, #4c9db0 55%, #12343c 100%);
+  box-shadow: 0 0 40px rgb(76 157 176 / .55), inset -8px -10px 20px rgb(0 0 0 / .35), inset 6px 6px 14px rgb(255 255 255 / .5);
+}
+.flotte { position: absolute; width: 22%; aspect-ratio: 1; padding: 4.5%; border-radius: 50%; background: var(--argile); box-shadow: var(--bombe-doux); color: var(--laiton); }
+.flotte .gravure { filter: drop-shadow(1px 1px 0 rgb(255 255 255 / .7)); }
+.f1 { top: -2%; right: 6%; color: var(--memoire); }
+.f2 { bottom: 4%; right: -4%; }
+.f3 { bottom: 10%; left: -6%; }
+@media (prefers-reduced-motion: no-preference) {
+  .portail .anneau::before { animation: tourne 28s linear infinite; }
+  .portail .coeur { animation: respire 5s ease-in-out infinite; }
+  .flotte { animation: flotte 7s ease-in-out infinite; }
+  .f2 { animation-delay: -2.3s; }
+  .f3 { animation-delay: -4.6s; }
+  @keyframes tourne { to { transform: rotate(1turn); } }
+  @keyframes respire { 50% { transform: scale(1.06); box-shadow: 0 0 70px rgb(76 157 176 / .7), inset -8px -10px 20px rgb(0 0 0 / .35), inset 6px 6px 14px rgb(255 255 255 / .5); } }
+  @keyframes flotte { 50% { transform: translateY(-12px) rotate(4deg); } }
+}
+
+/* Frise : un rail creusé, des perles en relief */
+.frise { margin: 3rem 0 1rem; padding: 1.5rem 1.5rem 1.25rem; border-radius: 2rem; background: var(--mur); box-shadow: var(--creux); }
+.frise::before { left: 1.5rem; right: 1.5rem; top: 2.15rem; border-top-width: 3px; border-top-color: var(--filet); mask-image: none; }
+.frise li::before { width: 1.2rem; height: 1.2rem; top: 0; border: 0; background: var(--argile); box-shadow: var(--bombe-doux); }
+.frise .maintenant::before { background: var(--or); }
+.frise .futur::before { background: var(--sarcelle); opacity: .75; }
+
+/* Parcours : des étapes reliées par un sillon, pas une grille */
+.intro { color: var(--encre-douce); margin-top: -.25rem; }
+.parcours { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.5rem; position: relative; max-width: none; }
+.parcours::before { content: ""; position: absolute; left: 8%; right: 8%; top: 3.6rem; height: .55rem; border-radius: 1rem; background: var(--mur); box-shadow: var(--creux); }
+.etape { position: relative; text-align: center; max-width: none; }
+.etape .medaillon { width: 7.5rem; margin: 0 auto 1rem; padding: 1.5rem; }
+.etape:nth-child(even) { margin-top: 2.5rem; }
+.etape .numero { font-size: .85rem; color: var(--encre-douce); margin: 0; }
+.etape h3 { font-size: 1.15rem; margin: .1rem 0 .35rem; }
+.etape h3 a { color: var(--encre); text-decoration-color: var(--laiton); }
+.etape h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 1.5rem; }
+.etape p { margin: 0 auto .4rem; font-size: .92rem; color: var(--encre-douce); }
+.progression { display: inline-block; padding: .2rem .7rem; border-radius: 999px; box-shadow: var(--creux); font-variant-numeric: tabular-nums; }
+.progression.complet { color: var(--succes); font-weight: 600; }
+.oubliee .medaillon { background: transparent; box-shadow: var(--creux); color: var(--encre-douce); }
+@media (prefers-reduced-motion: no-preference) {
+  .etape .medaillon { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), box-shadow .35s ease; }
+  .etape:hover .medaillon, .etape:focus-within .medaillon { transform: translateY(-6px) scale(1.05); }
+}
+
+/* Fiole de mémoire */
+.memoire { display: grid; grid-template-columns: auto 1fr; gap: 2.5rem; align-items: center; margin: 4rem 0 2rem; padding: 2.5rem; border-radius: 2.5rem; background: var(--argile); box-shadow: var(--bombe); }
+.memoire h2 { margin-top: 0; }
+.memoire .lead { margin: .25rem 0 .75rem; }
+.memoire .lead .chiffre { color: var(--memoire); }
+.fiole { position: relative; width: 7rem; height: 10rem; border-radius: 2.2rem 2.2rem 3rem 3rem; background: var(--mur); box-shadow: var(--creux); overflow: hidden; }
+.fiole::before { content: ""; position: absolute; top: .6rem; left: 50%; width: 2.6rem; height: .9rem; margin-left: -1.3rem; border-radius: 1rem; background: var(--argile); box-shadow: var(--bombe-doux); z-index: 2; }
+.liquide { position: absolute; inset: auto 0 0; height: calc(8% + 84% * var(--niveau)); background: linear-gradient(180deg, #7cc0cf, #2f7a8c 60%, #8a6714); box-shadow: inset 0 6px 10px rgb(255 255 255 / .45); }
+.liquide::after { content: ""; position: absolute; top: 10%; left: 18%; width: 18%; height: 60%; border-radius: 1rem; background: rgb(255 255 255 / .35); }
+@media (prefers-reduced-motion: no-preference) { .liquide { transition: height 1.2s cubic-bezier(.3, 1.4, .5, 1); } }
+
+/* Aujourd'hui au musée : une liste aérée, pas des cartes */
+.services { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3rem; max-width: none; }
+.services li { display: flex; gap: 1.25rem; align-items: flex-start; max-width: none; }
+.services h3 { margin: .2rem 0 .3rem; }
+.services p { margin: 0 0 .4rem; color: var(--encre-douce); }
+.services .chiffre { font-size: 1.6rem; color: var(--encre); }
+.services .futur .medaillon { color: var(--memoire); }
+
+/* Lettre de 2046 */
+.lettre { max-width: 34rem; border: 0; border-radius: 2rem; padding: 2.5rem; color: var(--encre); background: var(--argile); box-shadow: var(--bombe); }
+.lettre::backdrop { background: rgb(12 22 20 / .55); backdrop-filter: blur(4px); }
+.lettre p { font-family: var(--serif); font-size: 1.1rem; }
+.lettre .horodatage { font-family: var(--sans); font-size: .85rem; }
+.lettre .signature { font-style: italic; text-align: right; color: var(--memoire); }
+
+/* Salles : un mur d'exposition, médaillons alternés gauche / droite */
+.oeuvres { display: grid; gap: 3.5rem; margin-top: 3rem; }
+.oeuvre { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 2.5rem; align-items: center; max-width: 52rem; }
+.oeuvre:nth-child(even) { grid-template-columns: minmax(0, 1fr) 11rem; margin-left: auto; }
+.oeuvre:nth-child(even) .medaillon { order: 2; }
+.oeuvre .medaillon { width: 11rem; padding: 2.4rem; }
+.meta { margin: 0 0 .2rem; display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; }
+.oeuvre .annee { font-family: var(--serif); font-size: 2.4rem; line-height: 1; font-variant-numeric: lining-nums; color: var(--laiton); }
+.oeuvre.futur .annee { color: var(--memoire); }
+.oeuvre .lieu { font-size: .9rem; color: var(--encre-douce); }
+.oeuvre h2 { margin: 0 0 .5rem; font-size: 1.5rem; }
+.oeuvre p { margin: 0 0 .5rem; }
+.statut { font-size: .85rem; color: var(--memoire); margin: .4rem 0 0; }
+.plaque { font-size: .85rem; color: var(--encre-douce); font-style: italic; }
+/* Souvenir effacé : médaillon flou et pâle, texte remplacé par une brume */
+.oeuvre.efface .medaillon > * { opacity: .35; filter: blur(2px); }
+.brume { display: grid; gap: .6rem; justify-items: start; }
+.brouillard { display: grid; gap: .45rem; width: 100%; max-width: 30rem; }
+.brouillard span { height: .7rem; border-radius: 1rem; background: var(--mur); box-shadow: var(--creux); }
+.brouillard span:nth-child(2) { width: 85%; }
+.brouillard span:nth-child(3) { width: 55%; }
+.raviver { margin-top: .4rem; }
+.decode.en-cours { color: var(--memoire); }
+.decode:focus { outline: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .brouillard span { animation: brume 3.5s ease-in-out infinite; }
+  .brouillard span:nth-child(2) { animation-delay: -1.2s; }
+  .brouillard span:nth-child(3) { animation-delay: -2.4s; }
+  .oeuvre.efface .medaillon > * { animation: vacille 4s ease-in-out infinite; }
+  @keyframes brume { 50% { opacity: .45; } }
+  @keyframes vacille { 50% { opacity: .18; filter: blur(3px); } }
+  .oeuvre .medaillon > * { transition: opacity 1.2s ease, filter 1.2s ease; }
+}
+
+/* Collection : lignes avec médaillons */
+.catalogue { list-style: none; padding: 0; margin: 0; display: grid; gap: 2rem 2.5rem; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); max-width: none; }
+.catalogue li { position: relative; display: grid; grid-template-columns: 5rem 1fr; gap: 1.1rem; align-items: center; max-width: none; }
+.catalogue .vitrine-oeuvre { width: 5rem; padding: 1rem; box-shadow: var(--bombe-doux); }
+.catalogue .annee { font-family: var(--serif); font-size: 1.4rem; line-height: 1; margin: 0 0 .3rem; color: var(--laiton); }
+.catalogue .futur .annee { color: var(--memoire); }
+.catalogue h2 { font-size: 1.1rem; margin: 0 0 .25rem; }
+.catalogue h2 a::after { content: ""; position: absolute; inset: 0; }
+.catalogue .lieu { font-size: .85rem; color: var(--encre-douce); margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .catalogue .vitrine-oeuvre { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+  .catalogue li:hover .vitrine-oeuvre, .catalogue li:focus-within .vitrine-oeuvre { transform: translateY(-4px) scale(1.06); }
+}
+
+/* Prologue : le voyage dans le temps */
+.prologue {
+  width: 100vw; max-width: none; height: 100vh; max-height: none; margin: 0; padding: 0; border: 0;
+  color: #e8f3f1; background: radial-gradient(ellipse at 50% 60%, #12343c 0, #08100f 70%); overflow: hidden;
+}
+.prologue::backdrop { background: #08100f; }
+.prologue-scene { position: relative; z-index: 1; max-width: 40rem; margin: 0 auto; min-height: 100%; padding: 3rem 1.5rem; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: .5rem; }
+.prologue h2 { font-size: clamp(1.8rem, 1rem + 3vw, 3rem); margin: 0 0 .5rem; outline: none; }
+.prologue p { color: #b9cfcb; font-size: 1.1rem; }
+.prologue .horodatage { color: #7cc0cf; }
+.prologue .passer { position: absolute; top: 1.25rem; right: 1.25rem; z-index: 2; color: #e8f3f1; background: rgb(255 255 255 / .08); box-shadow: none; }
+.prologue .passer:hover { background: rgb(255 255 255 / .16); }
+.invite { display: flex; gap: .75rem; align-items: center; width: 100%; margin-top: 1rem; padding: .5rem .5rem .5rem 1.25rem; border-radius: 999px; background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(124 192 207 / .35), 0 0 30px rgb(76 157 176 / .2); }
+.invite .chevron { color: #7cc0cf; font-family: ui-monospace, monospace; font-size: 1.2rem; }
+.invite input { flex: 1; min-width: 0; background: transparent; box-shadow: none; color: #fff; font-family: ui-monospace, monospace; padding: .5rem 0; }
+.invite input:focus-visible { outline: none; }
+.invite:focus-within { box-shadow: inset 0 0 0 2px #7cc0cf, 0 0 40px rgb(76 157 176 / .35); }
+.prologue button:not(.passer) { color: #0e1714; background: linear-gradient(145deg, #a3dbe7, #5ea9ba); box-shadow: 0 0 24px rgb(124 192 207 / .35); }
+.erreur { color: #f2c66d; }
+.compteur { font-family: var(--serif); font-size: clamp(5rem, 3rem + 12vw, 12rem); line-height: 1; margin: 1rem 0 0; color: #fff; font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 0 40px rgb(124 192 207 / .8); }
+.compteur.petit { font-size: 3rem; text-shadow: none; color: #7cc0cf; }
+.vision { margin: 1rem 0; display: flex; gap: 1.75rem; align-items: center; }
+.vision .medaillon { background: radial-gradient(circle at 32% 28%, #1f4a53, #0c1c1f); color: #f2c66d; box-shadow: 0 0 40px rgb(124 192 207 / .25), inset 4px 4px 10px rgb(255 255 255 / .08), inset -6px -6px 14px rgb(0 0 0 / .5); }
+.vision .medaillon > * { filter: drop-shadow(0 0 6px rgb(242 198 109 / .6)); }
+.vision figcaption { font-family: var(--serif); font-size: 1.3rem; line-height: 1.45; color: #e8f3f1; }
+.avance { font-size: .9rem !important; }
+.tunnel { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.tunnel span { position: absolute; width: 40vmin; aspect-ratio: 1; border-radius: 50%; border: 2px solid rgb(124 192 207 / .55); box-shadow: 0 0 30px rgb(76 157 176 / .35), inset 0 0 30px rgb(76 157 176 / .25); }
+.etape-saut .tunnel { opacity: 1; }
+.etape-futur .tunnel { opacity: .25; }
+.glitch { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  .tunnel span { animation: tunnel 2.2s cubic-bezier(.5, 0, 1, .6) infinite; animation-delay: calc(var(--i) * -.31s); }
+  .etape-futur .tunnel span { animation-duration: 9s; }
+  @keyframes tunnel { from { transform: scale(.05); opacity: 0; } 30% { opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
+  .vision { animation: apparition .9s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes apparition { from { opacity: 0; transform: translateY(16px) scale(.97); filter: blur(6px); } }
+  .glitch::before, .glitch::after { content: attr(data-texte); position: absolute; inset: 0; pointer-events: none; }
+  .glitch::before { color: #f2c66d; animation: glitch 2.6s steps(2) infinite; clip-path: inset(0 0 60% 0); }
+  .glitch::after { color: #7cc0cf; animation: glitch 2.1s steps(2) infinite reverse; clip-path: inset(55% 0 0 0); }
+  @keyframes glitch { 0%, 82% { transform: none; opacity: 0; } 86% { transform: translate(-4px, 1px); opacity: .9; } 92% { transform: translate(3px, -1px); opacity: .9; } 100% { transform: none; opacity: 0; } }
+}
+
+/* Visite en 3D : atrium et salles, cartel et commandes sous la scène */
+.immersion { position: relative; margin: -1rem calc(50% - 50vw) 0; padding: 0 1.25rem 2rem; }
+.vue3d {
+  position: relative; height: min(54svh, 40rem); overflow: hidden; border-radius: 0 0 3rem 3rem;
+  background: radial-gradient(ellipse at 50% 30%, #1f2a26, #0b100e 75%); box-shadow: inset 0 -30px 60px rgb(0 0 0 / .5);
+}
+.vue3d canvas { display: block; width: 100%; height: 100%; cursor: pointer; touch-action: pan-y; }
+.vue3d::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(5 9 8 / .6) 100%); }
+.sans3d { position: absolute; inset: 0; display: grid; place-items: center; padding: 2rem; margin: 0; max-width: none; text-align: center; color: #e8f3f1; }
+.hud {
+  position: relative; z-index: 2; width: min(40rem, 100%); margin: -2.5rem auto 0; padding: 1.5rem 1.75rem;
+  border-radius: 1.75rem; background: var(--argile); box-shadow: var(--bombe); min-height: 11rem;
+}
+.hud h2 { margin: 0 0 .5rem; font-size: 1.45rem; }
+.hud p { margin: 0 0 .5rem; }
+.hud .numero { font-size: .85rem; color: var(--encre-douce); margin: 0; }
+.hud .annee { font-family: var(--serif); font-size: 1.6rem; color: var(--laiton); }
+.hud.futur .annee { color: var(--memoire); }
+.hud .lieu { color: var(--encre-douce); font-size: .9rem; }
+.commandes { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; align-items: center; margin: 1.5rem auto .5rem; }
+.commandes .aller { margin: 0; }
+.commandes select { width: auto; max-width: 18rem; }
+.aide3d { text-align: center; color: var(--encre-douce); font-size: .9rem; margin: .5rem auto; }
+@media (max-width: 40rem) {
+  .immersion { display: flex; flex-direction: column; }
+  .vue3d { height: 42svh; }
+  .commandes { order: 1; margin: 1rem auto; flex-wrap: nowrap; gap: .5rem; width: 100%; }
+  .commandes .aller { flex: 1; min-width: 0; }
+  .commandes select { width: 100%; max-width: none; }
+  .commandes button { padding-inline: .9rem; }
+  .hud { order: 2; margin-top: 0; }
+  .aide3d { order: 3; }
+}
+
+/* Écrans moyens et petits */
 @media (max-width: 60rem) {
-  .tuile-hero { grid-column: 1 / -1; grid-row: auto; }
-  .tuile-carnet, .tuile-jour { grid-column: span 6; }
-  .plan { grid-template-columns: repeat(2, 1fr); }
-  .encarts { grid-template-columns: 1fr 1fr; }
+  .scene { grid-template-columns: 1fr; min-height: 0; }
+  .portail { width: min(70%, 20rem); order: -1; }
+  .parcours { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .parcours::before { display: none; }
+  .etape:nth-child(even) { margin-top: 0; }
 }
 @media (max-width: 40rem) {
-  .bento-une, .plan, .encarts { grid-template-columns: 1fr; }
-  .tuile-carnet, .tuile-jour, .plan li:first-child { grid-column: auto; grid-row: auto; }
-  .tuile-hero, .plan li:first-child { padding: 1.5rem; }
-  .nav ul { border-radius: var(--r-tuile); }
+  .parcours, .services { grid-template-columns: 1fr; }
+  .etape { display: grid; grid-template-columns: 5.5rem 1fr; text-align: left; gap: 0 1rem; align-items: center; }
+  .etape .medaillon { width: 5.5rem; padding: 1.1rem; margin: 0; grid-row: span 4; }
+  .etape p { margin-left: 0; }
+  .memoire { grid-template-columns: 1fr; padding: 1.75rem; justify-items: start; }
+  .oeuvre, .oeuvre:nth-child(even) { grid-template-columns: 1fr; gap: 1.25rem; margin-left: 0; }
+  .oeuvre:nth-child(even) .medaillon { order: 0; }
+  .oeuvre .medaillon { width: 7rem; padding: 1.6rem; }
+  .nav ul { border-radius: 1.5rem; }
+  .vision { flex-direction: column; align-items: flex-start; }
+  .vision .medaillon { width: 8rem; padding: 1.6rem; }
 }
 
-@media print { .mascotte, .nav, .skip-link { display: none; } }
+/* Carnet d'enquête (Bug dans la matrice) */
+.signal { margin-top: .75rem; }
+.signal-btn {
+  padding: .3rem .85rem; font-size: .85rem; border-radius: 999px; border: 1px dashed var(--encre-douce);
+  background: transparent; color: var(--encre-douce);
+}
+.signal-btn:hover { background: transparent; color: var(--memoire); border-color: var(--memoire); }
+.signal-retour { margin: .35rem 0 0; font-size: .85rem; color: var(--encre-douce); min-height: 1.2em; }
+.signal-retour:empty { display: none; }
+.enquete { margin: 2rem 0 4rem; padding: 2.5rem; border-radius: 2.5rem; background: var(--argile); box-shadow: var(--bombe); }
+.enquete .chiffre { font-family: var(--serif); font-size: 2.4rem; color: var(--memoire); }
+.failles { margin: 1rem 0 0; padding-left: 1.4rem; }
+.failles li { margin: .35rem 0; }
+.horloge { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; }
+.horloge .signal { margin: 0; }
+
+/* Gardien-Air et vitrine des Nuitudiants dans la visite 3D */
+.gardien { margin-top: 1rem; padding: .85rem 1rem; border-radius: 1.1rem; background: var(--mur); box-shadow: var(--creux); font-size: .92rem; }
+.gardien p { margin: 0 0 .4rem; }
+.gardien.alerte { box-shadow: inset 0 0 0 2px var(--alerte), var(--creux); }
+.alerte-texte { color: var(--alerte); font-weight: 600; }
+.gardien-actions { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+.gardien-actions button { padding: .35rem .85rem; font-size: .85rem; }
+.deposer { margin-top: 1rem; }
+.deposer label { display: block; font-weight: 600; margin-bottom: .4rem; }
+.deposer .ligne { display: flex; flex-wrap: wrap; gap: .5rem; }
+.deposer input { flex: 1 1 14rem; min-width: 0; margin: 0; }
+.deposer .statut { margin: .5rem 0 0; font-size: .9rem; color: var(--encre-douce); }
+
+/* Menu burger : petits écrans uniquement */
+.burger { display: none; }
+@media (max-width: 48rem) {
+  .bar { align-items: center; flex-wrap: nowrap; gap: 1rem; }
+  .nav { flex-shrink: 0; }
+  .nav { position: relative; }
+  .burger {
+    display: inline-flex; align-items: center; gap: .6rem; padding: .55rem 1rem; border: 0; border-radius: 999px;
+    background: var(--argile); color: var(--encre); box-shadow: var(--bombe-doux); font: inherit; cursor: pointer;
+  }
+  .burger-traits { display: grid; gap: 4px; width: 1.15rem; }
+  .burger-traits span { display: block; height: 2px; border-radius: 2px; background: currentColor; transition: transform .25s ease, opacity .2s ease; }
+  .burger[aria-expanded="true"] .burger-traits span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .burger[aria-expanded="true"] .burger-traits span:nth-child(2) { opacity: 0; }
+  .burger[aria-expanded="true"] .burger-traits span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  .nav ul {
+    display: none; position: absolute; right: 0; top: calc(100% + .6rem); z-index: 25; width: max-content; min-width: 13rem;
+    flex-direction: column; gap: .2rem; padding: .5rem; border-radius: 1.5rem; background: var(--mur); box-shadow: var(--bombe);
+  }
+  .nav.ouvert ul { display: flex; }
+  .nav a { padding: .65rem 1rem; }
+}
+
+@media print { .burger, .mascotte, .nav, .skip-link, .portail, .prologue { display: none; } }
 
 /* Énigmes de l'escape game */
 .enigme { border-top: 1px solid var(--filet); padding-top: 1rem; margin-top: 1rem; }

@@ -35,7 +35,7 @@ export const SALLES = [
         titre: 'Le pansement qui écoute',
         picto: 'pansement',
         lieu: 'Dakar',
-        texte: 'Un pansement biodégradable mesure la cicatrisation et prévient l’infirmière par SMS, même sans smartphone.'
+        texte: 'À Dakar, j’ai vu une grand-mère sourire à son pansement. Il venait de vibrer : la plaie cicatrisait bien, et le message était déjà parti chez l’infirmière, par simple SMS.'
       },
       {
         annee: 2041,
@@ -43,7 +43,7 @@ export const SALLES = [
         titre: 'La fin du paludisme',
         picto: 'paludisme',
         lieu: 'Organisation mondiale de la santé',
-        texte: 'Après trente ans d’efforts, les derniers foyers sont éteints. Le moustique n’est plus un tueur.'
+        texte: 'Dans les archives de 2046, le mot « paludisme » porte une petite étiquette : maladie éteinte en 2041. Une enfant m’a demandé ce que c’était. Je n’ai pas su quoi répondre.'
       }
     ]
   },
@@ -80,7 +80,7 @@ export const SALLES = [
         titre: 'Les villes éponges',
         picto: 'eponge',
         lieu: 'Rotterdam, Lyon, Chennai',
-        texte: 'Toits, parcs et rues absorbent les pluies extrêmes et rafraîchissent l’été de 4 °C.'
+        texte: 'Un orage énorme sur Lyon, et pas une rue inondée : les toits verts, les parcs creusés et les pavés poreux ont tout bu. Le lendemain, il faisait 4 °C de moins qu’avant.'
       },
       {
         annee: 2044,
@@ -88,7 +88,7 @@ export const SALLES = [
         titre: 'La couche d’ozone réparée',
         picto: 'ozone',
         lieu: 'Atmosphère terrestre',
-        texte: 'Le trou au-dessus de l’Antarctique se referme : la preuve qu’un accord mondial peut réparer une erreur mondiale.'
+        texte: 'Le jour où le trou au-dessus de l’Antarctique s’est refermé, les gens ont applaudi dans la rue. Une erreur mondiale, réparée par un accord mondial.'
       }
     ]
   },
@@ -125,7 +125,7 @@ export const SALLES = [
         titre: 'Le Grand Patch',
         picto: 'patch',
         lieu: 'Réseau mondial',
-        texte: 'En une nuit, une coopération de 40 pays corrige une faille critique présente dans des milliards d’objets. La vitrine est verrouillée : à vous de l’ouvrir.'
+        texte: 'En une nuit, 40 pays ont corrigé ensemble une faille cachée dans des milliards d’objets. On appelle encore ça « la Nuit du Grand Patch ». La vitrine est verrouillée : à toi de l’ouvrir.'
       },
       {
         annee: 2040,
@@ -133,7 +133,7 @@ export const SALLES = [
         titre: 'Le droit universel à la réparation logicielle',
         picto: 'reparation',
         lieu: 'Nations unies',
-        texte: 'Tout appareil vendu doit recevoir des mises à jour pendant 15 ans. Les tiroirs à vieux téléphones se vident.'
+        texte: 'Mon téléphone de 2046 a quinze ans et reçoit encore ses mises à jour : c’est la loi depuis 2040. Les tiroirs à vieux téléphones ont disparu.'
       }
     ]
   },
@@ -170,7 +170,7 @@ export const SALLES = [
         titre: 'Premiers pas humains sur Mars',
         picto: 'mars',
         lieu: 'Arcadia Planitia',
-        texte: 'Un équipage international de six personnes pose le pied sur Mars après sept mois de voyage.',
+        texte: 'J’ai vu les images en direct, sur un écran géant : six personnes de six pays posent le pied sur Mars après sept mois de voyage. Tout le monde pleurait.',
         plaque: 'Photographie de l’atterrissage — crédit : archives 1969.'
       },
       {
@@ -179,7 +179,7 @@ export const SALLES = [
         titre: 'Le village lunaire',
         picto: 'lune',
         lieu: 'Pôle Sud de la Lune',
-        texte: 'Des habitats imprimés en régolithe accueillent chercheuses et chercheurs de toutes nationalités.'
+        texte: 'Au pôle Sud de la Lune, les maisons sont imprimées avec la poussière du sol. Une chercheuse m’a dit qu’on y regarde la Terre se lever, chaque matin.'
       }
     ]
   }

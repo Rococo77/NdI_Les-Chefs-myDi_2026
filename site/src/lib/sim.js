@@ -35,7 +35,7 @@ export function pas (cfg, etat, t, rand = Math.random) {
 /** Force un dépassement : le pic suffit à franchir le seuil au prochain pas. */
 export function declencherPic (cfg, etat) {
   const marge = cfg.seuil - cfg.base + cfg.amplitude + cfg.bruit * 4
-  return { ...etat, pic: marge * 1.2 }
+  return { ...etat, pic: marge * 1.6 } // assez fort pour tenir 3 mesures (6 s) au-dessus du seuil
 }
 
 export const depasse = (cfg, valeur) => valeur > cfg.seuil
