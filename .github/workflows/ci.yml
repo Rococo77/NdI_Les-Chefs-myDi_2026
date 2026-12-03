@@ -13,7 +13,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      # Dépôt en SHA-256 : actions/checkout ne sait pas le récupérer, on clone à la main.
+      - name: Récupération du code
+        run: |
+          git init -q --object-format=sha256 .
+          git fetch -q --depth=1 "https://github.com/${{ github.repository }}" "${{ github.sha }}"
+          git checkout -q FETCH_HEAD
 
       # Le ContainerFile lance lint, tests et build : une seule commande suffit.
       - name: Build de l'image (lint + tests + build)
