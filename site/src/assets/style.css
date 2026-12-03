@@ -109,7 +109,6 @@ h3 { font-size: 1.2rem; margin: 0 0 .4rem; }
 .oeuvre.futur .vitrine-oeuvre { color: var(--memoire); border-style: dashed; }
 .vitrine-oeuvre .illu { width: 100%; margin: 0; }
 .plan .gravure { width: 2.75rem; color: var(--laiton); margin-bottom: .6rem; }
-.plan li:first-child .gravure { color: var(--encre-douce); }
 .illu { display: block; width: 7rem; height: auto; margin: .25rem 0 .75rem; }
 @media (max-width: 48rem) {
   .oeuvre { grid-template-columns: 6.5rem 1fr; }
@@ -226,6 +225,127 @@ input[type="search"], select { font: inherit; color: inherit; background: var(--
 .catalogue h2 { font-size: 1.1rem; margin: 0 0 .25rem; }
 .catalogue .lieu { font-size: .85rem; color: var(--encre-douce); margin: 0; }
 @media (max-width: 34rem) { .filtres { grid-template-columns: 1fr; } }
+
+
+/* ===== Bento léger, relief doux =====
+   Tuiles claires posées sur le mur : reflet en haut, ombre courte + ombre diffuse. Les gravures sont dans une niche creusée. */
+:root {
+  --mur: #f1f4f1;
+  --vitrine: #ffffff;
+  --filet: #dde3df;
+  --r: 10px;
+  --r-tuile: 1.25rem;
+  --reflet: inset 0 1px 0 rgb(255 255 255 / .9);
+  --relief: var(--reflet), 0 1px 2px rgb(24 33 29 / .06), 0 10px 28px -12px rgb(24 33 29 / .18);
+  --relief-haut: var(--reflet), 0 2px 4px rgb(24 33 29 / .06), 0 18px 36px -14px rgb(24 33 29 / .24);
+  --creux: inset 0 2px 6px rgb(24 33 29 / .08), inset 0 -1px 0 rgb(255 255 255 / .8);
+  --tuile-fond: linear-gradient(180deg, #ffffff, #f8faf8);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mur: #111714;
+    --vitrine: #1a221f;
+    --filet: #2a3530;
+    --reflet: inset 0 1px 0 rgb(255 255 255 / .06);
+    --relief: var(--reflet), 0 1px 2px rgb(0 0 0 / .4), 0 12px 30px -12px rgb(0 0 0 / .6);
+    --relief-haut: var(--reflet), 0 2px 4px rgb(0 0 0 / .4), 0 20px 40px -14px rgb(0 0 0 / .7);
+    --creux: inset 0 2px 8px rgb(0 0 0 / .45), inset 0 -1px 0 rgb(255 255 255 / .04);
+    --tuile-fond: linear-gradient(180deg, #1d2622, #18201c);
+  }
+}
+
+.tuile, .panneau, .encart, .oeuvre, .catalogue li, .mascotte-bulle {
+  background: var(--tuile-fond); border: 1px solid var(--filet); border-radius: var(--r-tuile); box-shadow: var(--relief);
+}
+.panneau { padding: 1.5rem 1.75rem; }
+.tuile { padding: 1.5rem; position: relative; max-width: none; }
+.tuile > h2:first-child, .tuile > h3:first-child { margin-top: 0; }
+.tuile h2 { font-size: 1.15rem; font-family: var(--sans); font-weight: 600; letter-spacing: 0; }
+
+/* Grilles bento */
+.bento { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; max-width: none; }
+.bento-une { grid-template-columns: repeat(12, 1fr); grid-auto-rows: minmax(9rem, auto); margin-bottom: 1rem; }
+.tuile-hero { grid-column: span 8; grid-row: span 2; padding: 2.25rem 2.25rem 1.75rem; display: flex; flex-direction: column; }
+.tuile-hero h1 { margin-top: 0; }
+.tuile-hero .frise { margin-top: auto; padding-top: 1.5rem; }
+.tuile-carnet, .tuile-jour { grid-column: span 4; display: flex; flex-direction: column; gap: .5rem; }
+.tuile-carnet a, .tuile-jour a { margin-top: auto; }
+.jauge-texte { margin: 0; color: var(--encre-douce); }
+.jauge-texte .chiffre { color: var(--encre); margin-right: .15rem; }
+.jauge { height: .6rem; border-radius: 1rem; background: var(--mur); box-shadow: var(--creux); overflow: hidden; }
+.jauge span { display: block; height: 100%; min-width: .6rem; border-radius: inherit; background: linear-gradient(90deg, var(--memoire), var(--laiton)); }
+.jour { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; align-items: center; }
+.jour p { margin: 0; font-family: var(--serif); font-size: 1.15rem; line-height: 1.3; }
+.jour .annee { display: block; font-size: .9rem; font-family: var(--sans); color: var(--laiton); }
+.tuile-jour.futur .annee, .tuile-jour.futur .vitrine-oeuvre { color: var(--memoire); }
+.jour .vitrine-oeuvre { padding: .65rem; }
+
+.plan { grid-template-columns: repeat(4, 1fr); border: 0; }
+.plan li { padding: 1.4rem; border: 1px solid var(--filet); }
+.plan li:first-child { grid-column: span 2; grid-row: span 2; padding: 2rem; }
+.plan li:first-child .gravure { width: 6rem; margin-bottom: 1.25rem; }
+.plan li:first-child a { font-size: 1.6rem; }
+.apercu { display: flex; gap: .6rem; margin-top: auto; padding-top: 1.5rem; }
+.apercu .gravure { width: 3.25rem; padding: .55rem; margin: 0; border-radius: var(--r); background: var(--mur); box-shadow: var(--creux); }
+.apercu .gravure.futur { color: var(--memoire); }
+.plan li:first-child { display: flex; flex-direction: column; }
+.tuile-oubliee { background: transparent; box-shadow: none; border-style: dashed; }
+.plan .tuile-oubliee .gravure { color: var(--encre-douce); }
+.encarts { grid-template-columns: repeat(3, 1fr); }
+
+/* Toute la tuile est cliquable par son lien (le lien reste le seul élément focalisable). */
+.plan li a::after, .encart a::after, .tuile-jour a::after, .catalogue h2 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.plan li, .encart, .catalogue li { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  .plan li, .encart, .tuile-jour, .catalogue li { transition: transform .2s ease, box-shadow .2s ease; }
+  .plan li:hover, .encart:hover, .tuile-jour:hover, .catalogue li:hover { transform: translateY(-3px); box-shadow: var(--relief-haut); }
+}
+.plan li:focus-within, .encart:focus-within, .tuile-jour:focus-within, .catalogue li:focus-within { box-shadow: var(--relief-haut); }
+
+/* Niches des gravures : creusées dans la tuile */
+.vitrine-oeuvre { background: var(--mur); border: 0; box-shadow: var(--creux); border-radius: calc(var(--r-tuile) - .35rem); }
+.oeuvre.futur .vitrine-oeuvre, .catalogue .futur .vitrine-oeuvre { border: 0; outline: 1px dashed color-mix(in srgb, var(--memoire) 55%, transparent); outline-offset: -6px; }
+
+/* Salles : chaque cartel devient une tuile */
+.oeuvres { gap: 1rem; }
+.oeuvre { padding: 1.5rem 1.5rem 1.5rem 1.25rem; border-left: 1px solid var(--filet); }
+.oeuvre::before { content: ""; position: absolute; left: 0; top: 1.5rem; bottom: 1.5rem; width: 3px; border-radius: 0 3px 3px 0; background: var(--laiton); }
+.oeuvre { position: relative; }
+.oeuvre.futur { border-left-style: solid; border-left-color: var(--filet); }
+.oeuvre.futur::before { background: repeating-linear-gradient(180deg, var(--memoire) 0 6px, transparent 6px 11px); }
+
+/* Catalogue */
+.catalogue { gap: 1rem; }
+.catalogue li { padding: 1.1rem; border-top: 1px solid var(--filet); }
+
+/* Boutons en relief, enfoncés quand ils sont actifs */
+button, .btn { border-radius: var(--r); box-shadow: inset 0 1px 0 rgb(255 255 255 / .15), 0 1px 2px rgb(0 0 0 / .15), 0 4px 10px -4px rgb(0 0 0 / .3); }
+button.secondary { background: var(--tuile-fond); box-shadow: var(--relief); border-color: var(--filet); }
+button.secondary:hover { border-color: var(--memoire); }
+button:active, button[aria-pressed="true"] { box-shadow: var(--creux); transform: translateY(1px); }
+input[type="text"], input[type="search"], select, textarea { border-radius: var(--r); box-shadow: var(--creux); border-color: var(--filet); background: var(--mur); }
+.status { border-radius: var(--r); }
+
+/* En-tête : navigation en pastilles */
+.site-header { border-bottom: 0; }
+.nav ul { gap: .25rem; padding: .3rem; border-radius: 999px; background: var(--mur); box-shadow: var(--creux); }
+.nav a { display: block; padding: .35rem .9rem; border: 0; border-radius: 999px; }
+.nav a:hover { background: color-mix(in srgb, var(--vitrine) 60%, transparent); }
+.nav a[aria-current="page"] { background: var(--tuile-fond); box-shadow: var(--relief); color: var(--encre); }
+.mascotte-btn { box-shadow: var(--relief-haut); }
+
+@media (max-width: 60rem) {
+  .tuile-hero { grid-column: 1 / -1; grid-row: auto; }
+  .tuile-carnet, .tuile-jour { grid-column: span 6; }
+  .plan { grid-template-columns: repeat(2, 1fr); }
+  .encarts { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 40rem) {
+  .bento-une, .plan, .encarts { grid-template-columns: 1fr; }
+  .tuile-carnet, .tuile-jour, .plan li:first-child { grid-column: auto; grid-row: auto; }
+  .tuile-hero, .plan li:first-child { padding: 1.5rem; }
+  .nav ul { border-radius: var(--r-tuile); }
+}
 
 @media print { .mascotte, .nav, .skip-link { display: none; } }
 
