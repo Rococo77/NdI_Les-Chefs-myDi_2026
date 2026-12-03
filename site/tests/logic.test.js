@@ -48,3 +48,21 @@ test('escape : les réponses attendues correspondent aux empreintes', () => {
   const reponses = ['corriger', 'Mnémosyne', ' 203.0.113.42 ']
   ENIGMES.forEach((e, i) => assert.equal(empreinte(reponses[i]), e.empreinte))
 })
+
+test('collection : filtres texte (sans accents), salle et période', async () => {
+  const { filtrer, oeuvreDuJour } = await import('../src/lib/collection.js')
+  const { OEUVRES } = await import('../src/data/salles.js')
+  assert.equal(OEUVRES.length, 20)
+  assert.equal(new Set(OEUVRES.map(o => o.id)).size, 20, 'identifiants uniques (ancres)')
+  assert.deepEqual(filtrer(OEUVRES, { texte: 'MARS' }).map(o => o.id), ['curiosity', 'mars'])
+  assert.deepEqual(filtrer(OEUVRES, { texte: 'energie' }).map(o => o.id), ['solaire', 'fusion'])
+  assert.equal(filtrer(OEUVRES, { salle: 'espace' }).length, 5)
+  assert.equal(filtrer(OEUVRES, { periode: 'futur' }).length, 8)
+  assert.equal(filtrer(OEUVRES, { periode: 'passe' }).length, 12)
+  assert.equal(filtrer(OEUVRES, { texte: '2015', periode: 'passe' }).length, 3)
+  assert.equal(filtrer(OEUVRES, { texte: 'zzz' }).length, 0)
+  // Exposition du jour : stable dans la journée, change le lendemain.
+  const a = oeuvreDuJour(OEUVRES, new Date(2026, 11, 3, 8))
+  assert.equal(oeuvreDuJour(OEUVRES, new Date(2026, 11, 3, 23)), a)
+  assert.notEqual(oeuvreDuJour(OEUVRES, new Date(2026, 11, 4, 8)), a)
+})

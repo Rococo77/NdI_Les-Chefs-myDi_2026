@@ -186,3 +186,6 @@ export const SALLES = [
 ]
 
 export const salleParId = id => SALLES.find(s => s.id === id)
+
+// Toutes les œuvres à plat, avec leur salle et un identifiant d'ancre : catalogue, carnet, exposition du jour.
+export const OEUVRES = SALLES.flatMap(salle => salle.oeuvres.map(o => ({ ...o, id: o.picto ?? o.illu, salle })))

@@ -1,9 +1,9 @@
-import { useStored } from './useStored.js'
+import { useStoredGlobal } from './useStored.js'
 
 // Raccourcis à une touche (WCAG 2.1.4 / RGAA) : désactivables par l'utilisateur, réglage partagé par tout le site.
 let actifs
 export function useRaccourcis () {
-  actifs ??= useStored('raccourcis.actifs', true)
+  actifs ??= useStoredGlobal('raccourcis.actifs', true)
   return actifs
 }
 

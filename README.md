@@ -64,6 +64,14 @@ doc/                  énoncés, sélection, notes de rendu des défis, captures
 .github/workflows/    CI : build de l'image (lint + tests) et test de fumée du conteneur
 ```
 
+## Fonctionnalités
+
+- **4 salles thématiques**, 20 œuvres : faits réels 2006-2026 et souvenirs du futur 2026-2046, chacune avec sa gravure.
+- **Collection complète** (`/collection`) : recherche sans accents, filtres par salle et par période, filtres conservés dans l'adresse.
+- **Carnet de souvenirs** : « vos souvenirs du futur s'effacent ». Chaque souvenir sauvé reprend ses couleurs, la progression s'affiche sur l'accueil.
+- **Exposition éphémère du jour** : une œuvre différente mise en avant chaque jour.
+- **Visite guidée**, **laboratoire de conservation**, **vitrine verrouillée** et **Mnémo** : voir les défis ci-dessous.
+
 ## Éco-conception (par défaut)
 
 - Aucune image matricielle : 20 gravures au trait en SVG (un seul chemin chacune, quelques centaines d'octets), polices système, aucune ressource tierce.

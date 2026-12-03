@@ -1,10 +1,14 @@
 <script setup>
-import { SALLES } from '../data/salles.js'
+import { SALLES, OEUVRES } from '../data/salles.js'
+import { oeuvreDuJour } from '../lib/collection.js'
+import { useCarnet } from '../composables/useCarnet.js'
 import GravurePicto from '../components/GravurePicto.vue'
 import { CAPACITE, RESERVATIONS } from '../data/visite.js'
 import { placesAffichees } from '../lib/detective.js'
 
 const places = placesAffichees(CAPACITE, RESERVATIONS)
+const duJour = oeuvreDuJour(OEUVRES, new Date())
+const carnet = useCarnet()
 const FRISE = [
   { an: 2006, quoi: 'Le point de départ' },
   { an: 2016, quoi: 'Archives vérifiées' },
@@ -45,6 +49,16 @@ const FRISE = [
 
   <h2>Aujourd’hui au musée</h2>
   <ul class="encarts">
+    <li class="encart">
+      <h3>Exposition éphémère du jour</h3>
+      <p><span class="chiffre">{{ duJour.annee }}</span> {{ duJour.titre }}</p>
+      <RouterLink :to="`/salles/${duJour.salle.id}#${duJour.id}`">Voir l’œuvre dans sa salle</RouterLink>
+    </li>
+    <li class="encart">
+      <h3>Votre carnet de souvenirs</h3>
+      <p><span class="chiffre">{{ carnet.nombre.value }}</span> {{ carnet.nombre.value > 1 ? 'souvenirs du futur sauvés' : 'souvenir du futur sauvé' }} sur {{ carnet.total }}</p>
+      <RouterLink to="/collection?periode=futur">{{ carnet.nombre.value === carnet.total ? 'Revoir les souvenirs sauvés' : 'Sauver ceux qui s’effacent' }}</RouterLink>
+    </li>
     <li class="encart">
       <h3>Visite guidée de 15 h</h3>
       <p><span class="chiffre">{{ places }}</span> places restantes</p>

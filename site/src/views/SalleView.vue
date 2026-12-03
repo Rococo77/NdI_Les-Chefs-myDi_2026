@@ -1,7 +1,9 @@
 <script setup>
 import { computed, defineAsyncComponent, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { SALLES, salleParId } from '../data/salles.js'
+import { SALLES, OEUVRES, salleParId } from '../data/salles.js'
+import { useCarnet } from '../composables/useCarnet.js'
+import { signaler } from '../composables/useMascotte.js'
 import MiroirWebb from '../components/MiroirWebb.vue'
 import GravurePicto from '../components/GravurePicto.vue'
 import { horsRaccourci } from '../composables/useRaccourcis.js'
@@ -13,6 +15,17 @@ const route = useRoute()
 const router = useRouter()
 const salle = computed(() => salleParId(route.params.id))
 const index = computed(() => SALLES.indexOf(salle.value))
+const oeuvres = computed(() => OEUVRES.filter(o => o.salle === salle.value))
+
+const carnet = useCarnet()
+function sauver (o) {
+  carnet.basculer(o.id)
+  if (!carnet.estSauve(o.id)) return
+  const n = carnet.nombre.value
+  signaler('souvenir', n === carnet.total
+    ? `Les ${n} souvenirs du futur sont à l’abri. Merci, ils ne s’effaceront plus.`
+    : `Souvenir sauvé : ${n} sur ${carnet.total}. Les autres s’effacent encore.`, 2)
+}
 const voisine = d => SALLES[(index.value + d + SALLES.length) % SALLES.length]
 
 function clavier (e) {
@@ -31,16 +44,19 @@ onBeforeUnmount(() => removeEventListener('keydown', clavier))
     <p class="lead">{{ salle.accroche }}</p>
 
     <div class="oeuvres">
-      <section v-for="(o, i) in salle.oeuvres" :key="o.titre" class="oeuvre" :class="{ futur: o.futur }" :aria-labelledby="`oeuvre-${i}`">
+      <section v-for="o in oeuvres" :id="o.id" :key="o.id" class="oeuvre" :class="{ futur: o.futur, sauve: o.futur && carnet.estSauve(o.id) }" :aria-labelledby="`titre-${o.id}`">
         <div>
           <p class="annee">{{ o.annee }}</p>
           <p class="lieu">{{ o.lieu }}</p>
           <p v-if="o.futur" class="statut">Souvenir du futur</p>
         </div>
         <div>
-          <h2 :id="`oeuvre-${i}`">{{ o.titre }}</h2>
+          <h2 :id="`titre-${o.id}`">{{ o.titre }}</h2>
           <p>{{ o.texte }}</p>
           <p v-if="o.plaque" class="plaque">{{ o.plaque }}</p>
+          <button v-if="o.futur" type="button" class="secondary sauver" :aria-pressed="carnet.estSauve(o.id)" @click="sauver(o)">
+            Sauver ce souvenir
+          </button>
         </div>
         <div class="vitrine-oeuvre">
           <MiroirWebb v-if="o.illu === 'webb'" />

@@ -24,6 +24,7 @@ const evenements = useMascotteEvenements()
 const ACCUEILS = {
   accueil: 'Bienvenue au musée ! Je suis Mnémo, conservateur. Touche « ? » pour mes raccourcis clavier.',
   salle: 'Nouvelle salle. Les touches « n » et « p » passent à la salle suivante ou précédente.',
+  collection: 'Tape un mot, une année ou un lieu : je fouille toute la collection pour toi.',
   visite: 'Le compteur de places te semble juste ? Clique sur « Vérifier ce chiffre » pour enquêter.',
   labo: 'Ici, le capteur Gardien-Air surveille les vitrines. Au-delà du seuil, je te préviens.',
   mentions: 'Aucun traceur ici : tes réglages restent dans ton navigateur.'

@@ -13,7 +13,7 @@
       tierce : pas de police externe, pas de vidéo intégrée, pas de mesure d’audience.
     </p>
     <p>
-      Vos réglages (niveau de bavardage de Mnémo, progression de l’escape game, journal du contrôle des places) sont
+      Vos réglages (niveau de bavardage de Mnémo, progression de l’escape game, carnet de souvenirs, journal du contrôle des places) sont
       enregistrés uniquement dans votre navigateur (<code>localStorage</code>). Ils ne sont jamais transmis. Vous pouvez
       les effacer à tout moment depuis les paramètres de votre navigateur.
     </p>

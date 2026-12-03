@@ -6,6 +6,7 @@ import HorlogeMusee from './components/HorlogeMusee.vue'
 
 const LIENS = [
   { to: '/', label: 'Accueil' },
+  { to: '/collection', label: 'Collection' },
   { to: '/visite', label: 'Visite guidée' },
   { to: '/labo', label: 'Laboratoire' },
   { to: '/mentions', label: 'Mentions' }
