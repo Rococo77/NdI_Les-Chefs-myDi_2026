@@ -14,9 +14,9 @@ sobre, accessible et sans traceur.
 
 ![Accueil du musée : frise 2006 à 2046, plan des salles et la mascotte Mnémo](doc/captures/accueil.png)
 
-| Laboratoire de conservation (Ctrl+Alt+Lab) | Visite guidée (Data Detective) |
-|---|---|
-| ![Capteur Gardien-Air : mesures en direct, seuils et alertes](doc/captures/labo.png) | ![Contrôle des places réservées et journal des décisions](doc/captures/visite.png) |
+| Une salle : cartels et gravures au trait | Laboratoire de conservation (Ctrl+Alt+Lab) | Visite guidée (Data Detective) |
+|---|---|---|
+| ![Salle Vivant et Santé : chaque œuvre a son cartel et sa gravure SVG](doc/captures/salle.png) | ![Capteur Gardien-Air : mesures en direct, seuils et alertes](doc/captures/labo.png) | ![Contrôle des places réservées et journal des décisions](doc/captures/visite.png) |
 
 ## Lancer le projet (Podman)
 
@@ -66,7 +66,7 @@ doc/                  énoncés, sélection, notes de rendu des défis, captures
 
 ## Éco-conception (par défaut)
 
-- Aucune image matricielle (SVG en ligne), polices système, aucune ressource tierce.
+- Aucune image matricielle : 20 gravures au trait en SVG (un seul chemin chacune, quelques centaines d'octets), polices système, aucune ressource tierce.
 - Code découpé par page : environ 43 Ko compressés au premier chargement, puis 0,4 à 2 Ko par page.
 - Fichiers versionnés mis en cache un an (`immutable`), HTML revalidé, compression gzip.
 - Thème sombre automatique, animations coupées si `prefers-reduced-motion`.

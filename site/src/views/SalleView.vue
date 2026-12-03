@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { SALLES, salleParId } from '../data/salles.js'
 import MiroirWebb from '../components/MiroirWebb.vue'
+import GravurePicto from '../components/GravurePicto.vue'
 import { horsRaccourci } from '../composables/useRaccourcis.js'
 
 // L'escape game n'est téléchargé que dans la salle qui l'expose.
@@ -38,9 +39,12 @@ onBeforeUnmount(() => removeEventListener('keydown', clavier))
         </div>
         <div>
           <h2 :id="`oeuvre-${i}`">{{ o.titre }}</h2>
-          <MiroirWebb v-if="o.illu === 'webb'" />
           <p>{{ o.texte }}</p>
           <p v-if="o.plaque" class="plaque">{{ o.plaque }}</p>
+        </div>
+        <div class="vitrine-oeuvre">
+          <MiroirWebb v-if="o.illu === 'webb'" />
+          <GravurePicto v-else-if="o.picto" :nom="o.picto" />
         </div>
       </section>
     </div>

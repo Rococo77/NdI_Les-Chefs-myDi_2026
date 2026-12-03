@@ -1,5 +1,6 @@
 <script setup>
 import { SALLES } from '../data/salles.js'
+import GravurePicto from '../components/GravurePicto.vue'
 import { CAPACITE, RESERVATIONS } from '../data/visite.js'
 import { placesAffichees } from '../lib/detective.js'
 
@@ -30,10 +31,12 @@ const FRISE = [
   <h2>Plan du musée</h2>
   <ul class="plan">
     <li>
+      <GravurePicto nom="oubliees" />
       <RouterLink to="/salles/oubliees">Salle 0 : les réussites oubliées</RouterLink>
       <p>Ce qui aurait dû marcher, et dont personne ne se souvient.</p>
     </li>
     <li v-for="s in SALLES" :key="s.id">
+      <GravurePicto :nom="s.embleme" />
       <RouterLink :to="`/salles/${s.id}`">{{ s.nom }}</RouterLink>
       <p>{{ s.accroche }}</p>
       <p class="compte">{{ s.oeuvres.length }} œuvres</p>
