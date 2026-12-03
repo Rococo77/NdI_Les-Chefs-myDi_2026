@@ -1,0 +1,199 @@
+/* Musée des réussites de l'Humanité — feuille unique, polices système, aucune ressource externe.
+   Direction : mur d'exposition gris-vert, cartels en serif, laiton des vitrines, souvenirs qui s'effacent. */
+:root {
+  --mur: #eef1ee;
+  --encre: #18211d;
+  --encre-douce: #4a554f;
+  --laiton: #7a5c12;
+  --memoire: #246474;
+  --filet: #cfd6d1;
+  --vitrine: #f8faf8;
+  --alerte: #a1361b;
+  --succes: #1f6a3c;
+  --sur-accent: #ffffff;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mesure: 42rem;
+  --r: 3px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mur: #131a17;
+    --encre: #e4eae6;
+    --encre-douce: #a9b4ad;
+    --laiton: #d6b25e;
+    --memoire: #7cc0cf;
+    --filet: #2d3833;
+    --vitrine: #1a221f;
+    --alerte: #f29a7c;
+    --succes: #85d6a2;
+    --sur-accent: #131a17;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-family: var(--sans); font-size: 106.25%; line-height: 1.6; background: var(--mur); color: var(--encre); -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; width: min(70rem, 100% - 2.5rem); margin: 0 auto; padding: 2rem 0 6rem; }
+main:focus { outline: none; }
+svg { max-width: 100%; }
+a { color: var(--memoire); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+p, li { max-width: var(--mesure); }
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
+h1 { font-size: clamp(2rem, 1.2rem + 3.4vw, 3.4rem); margin: .25rem 0 1rem; max-width: 18ch; }
+h2 { font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem); margin: 2.5rem 0 .75rem; }
+h3 { font-size: 1.2rem; margin: 0 0 .4rem; }
+
+:focus-visible { outline: 3px solid var(--memoire); outline-offset: 3px; border-radius: var(--r); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip-link { position: absolute; left: -999px; top: .5rem; background: var(--encre); color: var(--mur); padding: .5rem 1rem; z-index: 30; }
+.skip-link:focus { left: .5rem; }
+
+/* En-tête : enseigne du musée */
+.site-header { border-bottom: 1px solid var(--filet); }
+.bar { width: min(70rem, 100% - 2.5rem); margin: 0 auto; display: flex; flex-wrap: wrap; gap: .5rem 2rem; align-items: baseline; justify-content: space-between; padding: 1rem 0; }
+.brand { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; color: var(--encre); text-decoration: none; }
+.brand small { display: block; font-family: var(--sans); font-size: .8rem; font-weight: 400; color: var(--encre-douce); }
+.nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0; padding: 0; }
+.nav a { color: var(--encre); text-decoration: none; padding: .25rem 0; border-bottom: 2px solid transparent; }
+.nav a:hover { border-bottom-color: var(--filet); }
+.nav a[aria-current="page"] { border-bottom-color: var(--laiton); }
+
+.site-footer { border-top: 1px solid var(--filet); color: var(--encre-douce); font-size: .9rem; }
+
+.lead { font-size: 1.2rem; color: var(--encre-douce); }
+
+/* Frise 2006 → 2046 : après « aujourd'hui », le souvenir s'efface. */
+.frise { list-style: none; margin: 2.5rem 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); position: relative; max-width: none; }
+.frise::before { content: ""; position: absolute; left: 0; right: 0; top: .55rem; border-top: 2px solid var(--encre); mask-image: linear-gradient(90deg, #000 55%, transparent); }
+.frise li { position: relative; padding-top: 1.6rem; max-width: none; }
+.frise li::before { content: ""; position: absolute; top: .2rem; left: 0; width: .8rem; height: .8rem; border-radius: 50%; background: var(--mur); border: 2px solid var(--encre); }
+.frise .an { display: block; font-family: var(--serif); font-size: clamp(1.1rem, .9rem + 1.2vw, 1.6rem); font-variant-numeric: oldstyle-nums; }
+.frise .quoi { font-size: .85rem; color: var(--encre-douce); padding-right: .5rem; }
+.frise .maintenant::before { background: var(--laiton); border-color: var(--laiton); }
+.frise .maintenant .an { color: var(--laiton); }
+/* Le futur s'efface dans le décor (trait, pastilles) mais le texte garde un contraste conforme (RGAA 3.2). */
+.frise .futur .an { color: var(--memoire); font-style: italic; }
+.frise .futur::before { border-style: dashed; border-color: var(--memoire); opacity: .6; }
+
+/* Plan du musée */
+.plan { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); border-top: 1px solid var(--filet); max-width: none; }
+.plan li { padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--filet); max-width: none; }
+.plan a { font-family: var(--serif); font-size: 1.25rem; color: var(--encre); text-decoration-color: var(--laiton); }
+.plan p { margin: .3rem 0 0; color: var(--encre-douce); font-size: .95rem; }
+.plan .compte { font-size: .85rem; }
+
+.encarts { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); padding: 0; list-style: none; max-width: none; }
+.encart { background: var(--vitrine); border: 1px solid var(--filet); border-radius: var(--r); padding: 1.25rem; max-width: none; }
+.encart h3 { margin-bottom: .25rem; }
+.encart p { margin: .25rem 0 .75rem; }
+.chiffre { font-family: var(--serif); font-size: 2.2rem; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+
+/* Cartels d'œuvres */
+.oeuvres { display: grid; gap: 2.25rem; margin-top: 2rem; }
+.oeuvre { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0 1.5rem; padding-left: 1rem; border-left: 3px solid var(--laiton); }
+.oeuvre .annee { font-family: var(--serif); font-size: 2rem; line-height: 1; font-variant-numeric: lining-nums; color: var(--encre); margin: 0; }
+.oeuvre .lieu { font-size: .85rem; color: var(--encre-douce); margin: .4rem 0 0; }
+.oeuvre h2 { margin: 0 0 .35rem; font-size: 1.35rem; }
+.oeuvre p { margin: 0 0 .5rem; }
+.oeuvre.futur { border-left-style: dashed; border-left-color: var(--memoire); }
+.oeuvre.futur .annee { color: var(--memoire); }
+.statut { font-size: .8rem; color: var(--memoire); margin: .4rem 0 0; }
+.plaque { font-size: .82rem; color: var(--encre-douce); font-style: italic; }
+.illu { display: block; width: 7rem; height: auto; margin: .25rem 0 .75rem; }
+@media (max-width: 34rem) {
+  .oeuvre { grid-template-columns: 1fr; }
+  .oeuvre .annee { font-size: 1.6rem; }
+  .oeuvre .lieu { margin-bottom: .5rem; }
+}
+
+.voisines { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--filet); }
+
+/* Sections de travail (labo, visite, escape) */
+.panneau { background: var(--vitrine); border: 1px solid var(--filet); border-radius: var(--r); padding: 1.25rem 1.5rem; margin: 1.5rem 0; }
+.panneau > h2:first-child, .panneau > h3:first-child { margin-top: 0; }
+
+/* Formulaires / boutons */
+button, .btn {
+  font: inherit; font-weight: 600; cursor: pointer; border: 1px solid var(--encre); background: var(--encre); color: var(--mur);
+  padding: .5rem 1rem; border-radius: var(--r); text-decoration: none; display: inline-block; min-height: 2.75rem;
+}
+button:hover { background: var(--memoire); border-color: var(--memoire); }
+button.secondary { background: transparent; color: var(--encre); }
+button.secondary:hover { border-color: var(--memoire); color: var(--memoire); background: transparent; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+input[type="text"], textarea {
+  font: inherit; color: inherit; background: var(--mur); border: 1px solid var(--encre-douce); border-radius: var(--r); padding: .5rem .7rem; width: 100%; min-height: 2.75rem;
+}
+label { display: block; font-weight: 600; margin: 1rem 0 .3rem; }
+label.case { display: flex; gap: .5rem; align-items: center; font-weight: 400; }
+label.case input { width: 1.1rem; height: 1.1rem; accent-color: var(--memoire); }
+.row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .9rem 0; }
+.row input[type="text"] { flex: 1 1 14rem; width: auto; }
+.ok { color: var(--succes); font-weight: 600; }
+.warn { color: var(--alerte); font-weight: 600; }
+.cartel { font-size: .85rem; color: var(--encre-douce); margin: 0 0 .4rem; }
+code { font-size: .92em; background: var(--mur); padding: .05em .3em; border-radius: var(--r); }
+
+table { border-collapse: collapse; width: 100%; font-size: .95rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--filet); }
+thead th { font-weight: 600; color: var(--encre-douce); font-size: .85rem; }
+tr.doublon td { color: var(--alerte); font-weight: 600; background: color-mix(in srgb, var(--alerte) 8%, transparent); }
+.table-scroll { overflow-x: auto; }
+details summary { cursor: pointer; color: var(--memoire); margin: .5rem 0; }
+pre { background: var(--mur); border: 1px solid var(--filet); border-radius: var(--r); padding: .75rem 1rem; overflow-x: auto; font-size: .82rem; line-height: 1.5; }
+
+/* Laboratoire IoT */
+.gauges { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.gauge h2 { font-family: var(--sans); font-size: 1rem; font-weight: 600; margin: 0; }
+.gauge .value { font-family: var(--serif); font-size: 2.6rem; line-height: 1.1; margin: .4rem 0; font-variant-numeric: lining-nums tabular-nums; }
+.gauge .value small { font-family: var(--sans); font-size: 1rem; color: var(--encre-douce); }
+.gauge.alerte { border-color: var(--alerte); box-shadow: inset 4px 0 0 var(--alerte); }
+.spark { width: 100%; height: 3rem; display: block; }
+.spark polyline { fill: none; stroke: var(--memoire); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.spark line { stroke: var(--alerte); stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.status { margin: 0; padding: .55rem .85rem; border-radius: var(--r); border: 1px solid var(--filet); }
+.status.alerte { border-color: var(--alerte); color: var(--alerte); font-weight: 600; }
+.fiche-objet { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.25rem; margin: 0; }
+.fiche-objet dt { font-weight: 600; }
+.fiche-objet dd { margin: 0; max-width: var(--mesure); }
+@media (max-width: 34rem) { .fiche-objet { grid-template-columns: 1fr; } .fiche-objet dd { margin-bottom: .5rem; } }
+
+/* Mascotte Mnémo */
+.mascotte {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 20; width: min(21rem, calc(100% - 2rem));
+  display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; pointer-events: none;
+}
+.mascotte > * { pointer-events: auto; }
+.mascotte-bulle {
+  background: var(--vitrine); border: 1px solid var(--encre-douce); border-radius: var(--r); padding: .9rem 1rem;
+  box-shadow: 0 6px 24px rgb(0 0 0 / .18); font-size: .95rem; max-height: 45vh; overflow-y: auto; width: 100%;
+}
+.mascotte-bulle p { margin: 0 0 .6rem; }
+.mascotte-reglages { font-size: .9rem; }
+.mascotte-reglages label { margin-top: .6rem; }
+.mascotte-reglages input[type="range"] { width: 100%; accent-color: var(--memoire); }
+.mascotte-btn { position: relative; border-radius: 50%; width: 3.5rem; height: 3.5rem; padding: .35rem; background: var(--vitrine); color: var(--encre); border: 2px solid var(--laiton); }
+.mascotte-btn:hover { background: var(--vitrine); color: var(--memoire); }
+.mascotte-btn svg { width: 100%; height: 100%; }
+.pastille { position: absolute; top: -2px; right: -2px; width: .9rem; height: .9rem; border-radius: 50%; background: var(--laiton); border: 2px solid var(--vitrine); }
+.mascotte-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
+.mascotte-actions button { font-size: .85rem; padding: .3rem .65rem; min-height: 2.25rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .mascotte-btn.parle { animation: hop .5s ease-in-out 2; }
+  @keyframes hop { 50% { transform: translateY(-5px); } }
+  .mascotte-bulle { animation: apparait .18s ease-out; }
+  @keyframes apparait { from { opacity: 0; transform: translateY(6px); } }
+}
+
+@media print { .mascotte, .nav, .skip-link { display: none; } }
+
+/* Énigmes de l'escape game */
+.enigme { border-top: 1px solid var(--filet); padding-top: 1rem; margin-top: 1rem; }
+.enigme h3 .ok { font-family: var(--sans); font-size: .9rem; margin-left: .5rem; }
+@media (max-width: 34rem) {
+  .frise .quoi { font-size: .75rem; hyphens: auto; }
+}
