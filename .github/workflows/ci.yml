@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      # Le ContainerFile lance lint, tests et build : une seule commande suffit.
+      - name: Build de l'image (lint + tests + build)
+        run: podman build -f ContainerFile -t localhost/musee-reussites-humanite .
+
+      - name: Test de fumée du conteneur durci
+        run: |
+          podman run -d --name musee-web -p 8080:8080 --read-only --tmpfs /tmp \
+            --cap-drop ALL --security-opt no-new-privileges localhost/musee-reussites-humanite
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8080/ | grep -q '<div id="app">'
+          curl -fsS -o /dev/null http://127.0.0.1:8080/salles/espace
+          curl -fsSI http://127.0.0.1:8080/ | grep -qi 'content-security-policy'
+
+      - name: Taille de l'image
+        run: podman image ls localhost/musee-reussites-humanite

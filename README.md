@@ -1,9 +1,22 @@
 # Musée des réussites de l'Humanité — Nuit de l'Info 2026
 
+[![CI](https://github.com/Rococo77/NdI_Les-Chefs-myDi_2026/actions/workflows/ci.yml/badge.svg)](https://github.com/Rococo77/NdI_Les-Chefs-myDi_2026/actions/workflows/ci.yml)
+![Vue 3](https://img.shields.io/badge/Vue-3.5-42b883)
+![Podman](https://img.shields.io/badge/conteneur-Podman-892ca0)
+![RGAA 4.1](https://img.shields.io/badge/RGAA_4.1-0_violation_axe-2e7d32)
+![JS initial](https://img.shields.io/badge/JS_initial-~43_Ko_gzip-246474)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-lightgrey)](LICENSE)
+
 Équipe **Les Chefs myDi\*\***. Sujet national 2026 : *le musée des réussites de l'Humanité (2006 → 2046)*.
 
 De retour de 2046, nous exposons les inventions et aventures humaines de 2006 à 2046 dans un musée en ligne
 sobre, accessible et sans traceur.
+
+![Accueil du musée : frise 2006 à 2046, plan des salles et la mascotte Mnémo](doc/captures/accueil.png)
+
+| Laboratoire de conservation (Ctrl+Alt+Lab) | Visite guidée (Data Detective) |
+|---|---|
+| ![Capteur Gardien-Air : mesures en direct, seuils et alertes](doc/captures/labo.png) | ![Contrôle des places réservées et journal des décisions](doc/captures/visite.png) |
 
 ## Lancer le projet (Podman)
 
@@ -47,13 +60,14 @@ site/                 front Vue 3 + Vite (aucun backend)
 nginx/default.conf    serveur statique : gzip, cache, en-têtes de sécurité
 ContainerFile         build multi-étapes : Node (tests + build) puis nginx non-root
 Compose.yaml          conteneur en lecture seule, sans capacités, mémoire limitée
-doc/                  énoncés, sélection, notes de rendu des défis
+doc/                  énoncés, sélection, notes de rendu des défis, captures
+.github/workflows/    CI : build de l'image (lint + tests) et test de fumée du conteneur
 ```
 
 ## Éco-conception (par défaut)
 
 - Aucune image matricielle (SVG en ligne), polices système, aucune ressource tierce.
-- Code découpé par page : environ 50 Ko compressés au premier chargement, puis 0,4 à 2 Ko par page.
+- Code découpé par page : environ 43 Ko compressés au premier chargement, puis 0,4 à 2 Ko par page.
 - Fichiers versionnés mis en cache un an (`immutable`), HTML revalidé, compression gzip.
 - Thème sombre automatique, animations coupées si `prefers-reduced-motion`.
 - Image finale : nginx alpine, sans Node, 64 Mo de RAM maximum.
