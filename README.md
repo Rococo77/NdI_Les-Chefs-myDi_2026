@@ -36,6 +36,19 @@ podman run -d --name musee-web -p 8080:8080 --read-only --tmpfs /tmp --cap-drop 
   --security-opt no-new-privileges localhost/musee-reussites-humanite
 ```
 
+## Déploiement sur Vercel
+
+Tout est décrit dans [`vercel.json`](vercel.json), à la racine du dépôt : importer le dépôt dans Vercel, garder la racine
+comme dossier du projet, sans préréglage de framework, puis déployer. Rien à régler dans le tableau de bord.
+
+- **Build** : mêmes étapes que le conteneur (`npm ci`, lint sans avertissement, tests, `vite build`) ; sortie `site/dist`.
+- **Application monopage** : toute adresse hors `/assets/` renvoie `index.html`, pour que `/salles/espace` ou `/immersion`
+  s'ouvrent directement ; une adresse inconnue affiche la page « salle introuvable » du site.
+- **En-têtes** : la même CSP stricte et les mêmes protections que nginx (`nosniff`, `no-referrer`, `Permissions-Policy`,
+  `Cross-Origin-Opener-Policy`). Vercel ajoute HSTS et la compression.
+- **Cache** : fichiers versionnés de `/assets/` gardés un an (`immutable`), pages toujours revalidées.
+- **Node** : la version par défaut de Vercel (22.x) convient.
+
 ## Développement local
 
 ```sh
@@ -47,7 +60,7 @@ npm test         # tests de la logique (node --test, sans dépendance)
 npm run build    # build de production dans site/dist
 ```
 
-Node ≥ 22.12 requis.
+Node ≥ 22.18 requis.
 
 ## Architecture
 
