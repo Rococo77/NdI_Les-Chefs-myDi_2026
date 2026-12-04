@@ -7,7 +7,9 @@ radio, batterie, trame, export) dans `site/src/lib/gardien.js`, partagé par le 
 
 - **Nom** : Gardien-Air.
 - **Mesure** : température, humidité relative, éclairement dans une vitrine.
-- **Installation** : boîtier de 5 cm imprimé en 3D, aimanté au fond de chaque vitrine (celui du labo : `GA-0307`, salle 3, vitrine 7).
+- **Installation** : boîtier de 5 cm imprimé en 3D, aimanté au fond de chaque vitrine (un par salle : `GA-0107` à `GA-0407`, vitrine 7 ; le labo ouvre sur `GA-0307`, salle Numérique).
+- **Fabrication** : boîtier imprimé en 3D, capteur température-humidité, capteur de lumière, microcontrôleur basse consommation,
+  module LoRa, pile lithium (une vingtaine d'euros de composants). Le boîtier est dessiné sur la page, avec son écran et son voyant.
 - **Réseau** : une trame LoRaWAN toutes les 10 min, sur pile (simulée : une trame toutes les 2 s).
 - **Utilité** : chaleur, humidité et lumière abîment les objets exposés. Un musée doit les surveiller en continu.
 
@@ -36,6 +38,27 @@ après un pic, retour **plus rapide** avec la régulation, hystérésis, trame e
   utile JSON décodée, mise à jour à chaque mesure.
 - **Tableau des 10 dernières mesures** (alternative accessible aux courbes) et **export CSV** de l'historique (séparateur `;`,
   virgule décimale : s'ouvre tel quel dans un tableur français).
+
+## Flotte de boîtiers
+
+En haut de `/labo`, les quatre boîtiers du musée (un par salle) mesurent en même temps, chacun avec son décalage. Chaque carte
+montre la salle, l'identifiant, l'état (texte et voyant) et les trois mesures ; un clic ouvre le détail de ce boîtier (dessin,
+sujet MQTT propre à la salle, jauges, courbes, trame, tableau, export). Ce sont les mêmes boîtiers que dans le musée 3D (`flotte()`
+dans `gardien.js`, partagée).
+
+## Scénarios réalistes
+
+À côté de « Simuler un dépassement », quatre scénarios combinent plusieurs mesures :
+
+| Scénario | Effet simulé |
+|---|---|
+| Visite de groupe | humidité au-delà du seuil, température qui monte |
+| Plein soleil | lumière au-delà du seuil, température qui monte |
+| Vitrine ouverte | humidité, température et lumière montent ensemble |
+| Panne de climatisation | la régulation n'agit plus et la vitrine continue de se dégrader pendant 2 h simulées |
+
+**Escalade** : si une alerte dure 6 trames d'affilée (1 h simulée), le boîtier prévient l'astreinte (journal, Mnémo, bandeau).
+La régulation règle seule une visite de groupe ; seule la panne mène à l'escalade (vérifié par les tests).
 
 ## Réaction au seuil
 
@@ -67,8 +90,8 @@ déclenchée immédiatement.
 
 | Critère (sur 20) | Où le voir |
 |---|---|
-| Pertinence de l'objet (5) | Fiche d'identité en haut de `/labo` ; un boîtier par salle dans le musée 3D |
+| Pertinence de l'objet (5) | Fiche d'identité et fabrication ; flotte d'un boîtier par salle, sur `/labo` et dans le musée 3D ; scénarios tirés de la vie d'un musée |
 | Crédibilité de la simulation (4) | Cycle jour/nuit, dérive, bruit, pics, boucle fermée avec la régulation, radio et batterie |
 | Affichage en direct, lisibilité (4) | Valeurs, badges, courbes avec vigilance et seuil, trame JSON, tableau |
-| Réaction au dépassement (4) | Vigilance, alerte avec hystérésis, volets et climatisation, journal, Mnémo, lumière de la salle 3D |
-| Originalité, interaction, finition (3) | Choix de la mesure à faire dépasser, pause, export CSV, boîtiers visibles dans la 3D |
+| Réaction au dépassement (4) | Vigilance, alerte avec hystérésis, volets et climatisation, escalade vers l'astreinte, journal, Mnémo, voyant, lumière de la salle 3D |
+| Originalité, interaction, finition (3) | Flotte cliquable, boîtier dessiné, quatre scénarios, choix de la mesure, pause, export CSV, boîtiers visibles dans la 3D |

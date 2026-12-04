@@ -175,3 +175,31 @@ test('gardien : dépassement simulé, régulation, trame et export CSV', async (
   assert.equal(csv.length, g.mesures.temperature.historique.length + 1)
   assert.match(csv[1], /^\d\d:\d\d;\d+(,\d)?;\d+;\d+$/)
 })
+
+test('gardien : scénarios, panne de climatisation et escalade, flotte', async () => {
+  const { nouveauGardien, mesurer, jouerScenario, flotte, SCENARIOS, ESCALADE } = await import('../src/lib/gardien.js')
+  const { SALLES } = await import('../src/data/salles.js')
+  // Durée d'alerte (en trames) et escalade après un scénario.
+  const jouer = cle => {
+    const rand = lcg(5)
+    let g = jouerScenario(nouveauGardien(), cle)
+    let duree = 0
+    let escalade = false
+    for (let i = 0; i < 60; i++) {
+      const r = mesurer(g, 12 + i / 6, rand)
+      g = r.gardien
+      if (g.regulation) duree++
+      escalade ||= r.escalade
+    }
+    return { duree, escalade, g }
+  }
+  for (const cle of Object.keys(SCENARIOS)) assert.ok(jouer(cle).duree > 0, `${cle} : aucune alerte`)
+  const groupe = jouer('groupe')
+  const panne = jouer('panne')
+  assert.ok(!groupe.escalade && groupe.duree < ESCALADE, 'la régulation règle seule une visite de groupe')
+  assert.ok(panne.escalade && panne.duree > groupe.duree, 'la panne fait durer l’alerte et prévient l’astreinte')
+  assert.ok(!panne.g.regulation && panne.g.panne === 0, 'retour à la normale après la panne')
+  const f = flotte(SALLES)
+  assert.deepEqual(f.map(g => g.id), ['GA-0107', 'GA-0207', 'GA-0307', 'GA-0407'])
+  assert.equal(f[2].salle, 'numerique')
+})
