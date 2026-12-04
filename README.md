@@ -38,8 +38,10 @@ podman run -d --name musee-web -p 8080:8080 --read-only --tmpfs /tmp --cap-drop 
 
 ## Déploiement sur Vercel
 
-Tout est décrit dans [`vercel.json`](vercel.json), à la racine du dépôt : importer le dépôt dans Vercel, garder la racine
-comme dossier du projet, sans préréglage de framework, puis déployer. Rien à régler dans le tableau de bord.
+Tout est décrit dans [`vercel.json`](vercel.json), à la racine du dépôt. Le dépôt est en SHA-256, format que
+l'intégration Git de Vercel ne sait pas cloner : elle est désactivée (`git.deploymentEnabled: false`) et c'est le
+workflow [`deploy.yml`](.github/workflows/deploy.yml) qui construit et envoie le site avec la CLI Vercel
+(`main` en production, `dev` en prévisualisation). Il lui faut un seul secret GitHub : `VERCEL_TOKEN`.
 
 - **Build** : mêmes étapes que le conteneur (`npm ci`, lint sans avertissement, tests, `vite build`) ; sortie `site/dist`.
 - **Application monopage** : toute adresse hors `/assets/` renvoie `index.html`, pour que `/salles/espace` ou `/immersion`
@@ -47,7 +49,7 @@ comme dossier du projet, sans préréglage de framework, puis déployer. Rien à
 - **En-têtes** : la même CSP stricte et les mêmes protections que nginx (`nosniff`, `no-referrer`, `Permissions-Policy`,
   `Cross-Origin-Opener-Policy`). Vercel ajoute HSTS et la compression.
 - **Cache** : fichiers versionnés de `/assets/` gardés un an (`immutable`), pages toujours revalidées.
-- **Node** : la version par défaut de Vercel (22.x) convient.
+- **Node** : Node 24 pour le build (Actions) ; la version du projet Vercel suffit pour la fonction.
 - **Mnémo et l'IA** : ajouter la variable d'environnement `OPENROUTER_API_KEY` (clé OpenRouter, en secret) et, au
   besoin, `OPENROUTER_MODEL` pour changer de modèle. La fonction `api/mnemo.mjs` relaie les questions ; sans clé,
   Mnémo fonctionne sans répondre aux questions libres.
