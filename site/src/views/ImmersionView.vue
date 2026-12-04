@@ -12,6 +12,7 @@ import { useStoredGlobal } from '../composables/useStored.js'
 import { MESURES } from '../lib/sim.js'
 import { PAS_H, nouveauGardien, mesurer as mesurer1, forcerPic } from '../lib/gardien.js'
 import { creerMusee, renduLogiciel, webglDisponible } from '../lib/musee3d.js'
+import { creerAmbiance } from '../lib/ambiance.js'
 
 // Visite en 3D (three.js). La scène est décorative (aria-hidden) : tout le contenu est dans le cartel
 // et les commandes, utilisables au clavier et lus par les lecteurs d'écran.
@@ -154,7 +155,16 @@ watch(pos, i => {
   if (depuisScene) { depuisScene = false; return }
   musee?.viser(i)
 })
-onBeforeUnmount(() => { removeEventListener('keydown', clavier); removeEventListener('keyup', lacher); removeEventListener('blur', toutRelacher); clearInterval(minuteur); musee?.detruire() })
+// Musique d'ambiance : coupée par défaut, lancée seulement par le bouton ; sa tonalité suit la salle visitée.
+const ambiance = creerAmbiance()
+const musique = ref(false)
+const lieuMusical = computed(() => (etape.value.salle ? SALLES.indexOf(etape.value.salle) + 1 : 0))
+watch(lieuMusical, i => ambiance.lieu(i), { immediate: true })
+function basculerMusique () {
+  musique.value = !musique.value
+  musique.value ? ambiance.demarrer() : ambiance.arreter()
+}
+onBeforeUnmount(() => { removeEventListener('keydown', clavier); removeEventListener('keyup', lacher); removeEventListener('blur', toutRelacher); clearInterval(minuteur); musee?.detruire(); ambiance.detruire() })
 const titreEtape = e => (e.type === 'atrium' ? 'Atrium' : e.type === 'porte' ? `Entrée : ${e.salle.nom}` : `${e.oeuvre.annee}, ${e.oeuvre.titre}`)
 </script>
 
@@ -186,6 +196,9 @@ const titreEtape = e => (e.type === 'atrium' ? 'Atrium' : e.type === 'porte' ? `
           </select>
         </label>
         <button type="button" :disabled="pos === etapes.length - 1" @click="aller(1)">Avancer</button>
+        <button type="button" class="secondary musique" :aria-pressed="musique" @click="basculerMusique">
+          <span aria-hidden="true">♪</span> <span class="texte">Musique d’ambiance</span>
+        </button>
       </nav>
     </div>
 
