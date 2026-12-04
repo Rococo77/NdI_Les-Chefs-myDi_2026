@@ -63,7 +63,7 @@ test('mnemo : un modèle muet ou en panne passe la main au routeur gratuit', asy
     const { model, reasoning } = JSON.parse(options.body)
     essais.push(model)
     assert.deepEqual(reasoning, { enabled: false })
-    const content = model === 'openrouter/free' ? 'Me voici.' : ''
+    const content = model === 'openrouter/free' ? '**Me voici.**' : ''
     return { ok: true, json: async () => ({ choices: [{ message: { content } }] }) }
   }
   const res = await appeler({ question: 'Bonjour' }, { ip: '4.4.4.4' })
