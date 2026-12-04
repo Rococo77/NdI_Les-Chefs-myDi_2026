@@ -618,3 +618,28 @@ input[type="text"], input[type="search"], select, textarea { border: 0; border-r
 @media (max-width: 34rem) {
   .frise .quoi { font-size: .75rem; hyphens: auto; }
 }
+
+/* Data Detective : plan des places de la visite */
+.plan-salle { margin: 1rem 0; }
+.sieges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 2.2rem)); gap: .35rem; }
+.sieges li, .leg::before {
+  aspect-ratio: 1; border-radius: .5rem .5rem .25rem .25rem; border: 2px solid var(--encre-douce); background: var(--encre-douce);
+  display: grid; place-items: center; font-size: .75rem; font-weight: 700; color: var(--mur);
+}
+.sieges .libre, .leg.libre::before { background: transparent; border-color: var(--filet); }
+.sieges .doublon, .leg.doublon::before { background: var(--alerte); border-color: var(--alerte); }
+.sieges .doublon::after { content: '×2'; }
+.sieges .annulee, .leg.annulee::before { background: repeating-linear-gradient(135deg, var(--alerte) 0 4px, transparent 4px 8px); border-color: var(--alerte); }
+.sieges .manquant, .leg.manquant::before { background: transparent; border-style: dashed; border-color: var(--alerte); color: var(--alerte); }
+.sieges .manquant::after { content: '?'; }
+.sieges .libere, .leg.libere::before { background: transparent; border-style: dashed; border-color: var(--memoire); color: var(--memoire); }
+.plan-salle figcaption { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .6rem; font-size: .88rem; }
+.leg { display: inline-flex; align-items: center; gap: .35rem; }
+.leg::before { content: ''; width: 1rem; }
+.controles { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); margin: 1rem 0; }
+.controle { border: 1px solid var(--filet); border-radius: var(--r); padding: .9rem 1rem; }
+.controle h3 { margin: 0 0 .3rem; font-size: 1.05rem; }
+.controle ul { padding-left: 1.2rem; margin: .4rem 0; }
+tr.simule td, tr.simule th { color: var(--memoire); font-weight: 600; }
+.decision { border: 1px solid var(--filet); border-radius: var(--r); padding: .6rem 1rem .2rem; margin: 1rem 0; }
+.decision legend { font-weight: 600; padding: 0 .3rem; }
