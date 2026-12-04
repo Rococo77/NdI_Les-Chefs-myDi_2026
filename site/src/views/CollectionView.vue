@@ -8,6 +8,7 @@ import GravurePicto from '../components/GravurePicto.vue'
 import MiroirWebb from '../components/MiroirWebb.vue'
 import SignalAnomalie from '../components/SignalAnomalie.vue'
 import { useEnquete } from '../composables/useEnquete.js'
+import { signaler } from '../composables/useMascotte.js'
 
 const PERIODES = [
   { valeur: '', label: 'Toutes' },
@@ -37,7 +38,17 @@ const affichees = computed(() => resultats.value.length + (forme.value && fantom
 
 function effacer () {
   texte.value = salle.value = periode.value = ''
+  document.getElementById('recherche')?.focus()
 }
+// Recherche sans résultat : Mnémo propose de repartir de zéro (après une pause de frappe, pas à chaque lettre).
+let attente
+watch(resultats, r => {
+  clearTimeout(attente)
+  if (r.length) return
+  attente = setTimeout(() => signaler('aide', `Rien pour « ${texte.value || 'ces filtres'} ». Essaie un mot plus court, une année, ou toutes les salles.`, 1, {
+    libelle: 'Effacer les filtres', faire: effacer
+  }), 900)
+})
 </script>
 
 <template>

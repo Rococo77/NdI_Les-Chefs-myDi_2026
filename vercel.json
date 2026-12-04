@@ -2,10 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci --prefix site --no-audit --no-fund",
-  "buildCommand": "npm run lint --prefix site -- --max-warnings 0 && npm test --prefix site && npm run build --prefix site",
+  "buildCommand": "npm run lint --prefix site -- --max-warnings 0 && npm test --prefix site && node --test tests/*.test.mjs && npm run build --prefix site",
   "outputDirectory": "site/dist",
   "rewrites": [
-    { "source": "/((?!assets/).*)", "destination": "/index.html" }
+    { "source": "/((?!assets/|api/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

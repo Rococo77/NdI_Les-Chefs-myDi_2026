@@ -48,6 +48,9 @@ comme dossier du projet, sans préréglage de framework, puis déployer. Rien à
   `Cross-Origin-Opener-Policy`). Vercel ajoute HSTS et la compression.
 - **Cache** : fichiers versionnés de `/assets/` gardés un an (`immutable`), pages toujours revalidées.
 - **Node** : la version par défaut de Vercel (22.x) convient.
+- **Mnémo et l'IA** : ajouter la variable d'environnement `OPENROUTER_API_KEY` (clé OpenRouter, en secret) et, au
+  besoin, `OPENROUTER_MODEL` pour changer de modèle. La fonction `api/mnemo.mjs` relaie les questions ; sans clé,
+  Mnémo fonctionne sans répondre aux questions libres.
 
 ## Développement local
 
