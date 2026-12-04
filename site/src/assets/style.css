@@ -127,7 +127,7 @@ pre { background: var(--mur); border: 1px solid var(--filet); border-radius: var
 .gauge .value { font-family: var(--serif); font-size: 2.6rem; line-height: 1.1; margin: .4rem 0; font-variant-numeric: lining-nums tabular-nums; }
 .gauge .value small { font-family: var(--sans); font-size: 1rem; color: var(--encre-douce); }
 .gauge.alerte { border-color: var(--alerte); box-shadow: inset 4px 0 0 var(--alerte); }
-.spark { width: 100%; height: 3rem; display: block; }
+.spark { width: 100%; height: 4.5rem; display: block; }
 .spark polyline { fill: none; stroke: var(--memoire); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .spark line { stroke: var(--alerte); stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
 .status { margin: 0; padding: .55rem .85rem; border-radius: var(--r); border: 1px solid var(--filet); }
@@ -141,6 +141,10 @@ pre { background: var(--mur); border: 1px solid var(--filet); border-radius: var
 .choix-pic { width: auto; flex: 0 1 14rem; }
 .labo-bas { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); margin-top: 1rem; }
 .labo-bas pre { margin: 0; border-radius: 1rem; }
+.gauge.ok { color: inherit; font-weight: inherit; }
+.gauge.vigilance .value { color: var(--laiton); }
+.gauge.alerte .value { color: var(--alerte); }
+.sans-coupure { white-space: nowrap; }
 .journal { margin: 0; padding-left: 1.2rem; }
 .journal li { margin: .3rem 0; }
 .historique { margin-top: 1rem; }

@@ -27,6 +27,9 @@ après un pic, retour **plus rapide** avec la régulation, hystérésis, trame e
 
 ## Affichage en direct
 
+- Les mesures en direct viennent en haut de la page, juste sous le bouton « Simuler un dépassement » ; la fiche d'identité suit.
+  Les courbes sont pleines dès l'arrivée (les 40 dernières trames sont recalculées) et le bandeau d'état indique toujours
+  la position des volets et de la climatisation. Aucune mesure n'est calculée quand l'onglet est caché (éco-conception).
 - Trois cartes avec la valeur courante, un badge texte (Normal, Vigilance, Alerte : l'information ne passe pas que par la couleur),
   et une courbe des 40 dernières mesures avec la ligne de vigilance et la ligne de seuil.
 - **Dernière trame reçue** : sujet MQTT `musee/salle-3/vitrine-07/gardien-air`, numéro de trame, batterie, signal, et la charge
