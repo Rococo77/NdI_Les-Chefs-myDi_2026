@@ -1,14 +1,14 @@
 // Musée en 3D (three.js) : un atrium central et quatre salles ouvertes sur ses quatre côtés.
-// La visite fait le tour : chaque salle, puis retour par l'atrium. La caméra passe par les portes.
-// Chargé uniquement sur /immersion. Rendu à la demande quand rien ne bouge, pixel ratio plafonné, pause hors écran.
+// Marche libre (clavier, souris, tactile) avec collisions, ou visite guidée : la caméra glisse d'œuvre en œuvre par les portes.
+// Chargé uniquement sur /immersion. Rendu à la demande quand rien ne bouge, définition adaptée à l'écran, pause hors écran.
 import {
-  ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, CircleGeometry, Color,
+  ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, Frustum, Matrix4, BufferGeometry, CanvasTexture, CircleGeometry, Color,
   CylinderGeometry, Float32BufferAttribute, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshLambertMaterial,
   PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, Raycaster, Scene, SphereGeometry, SpotLight,
   SRGBColorSpace, TorusGeometry, Vector2, Vector3, WebGLRenderer
 } from 'three'
 import { PICTOS, WEBB } from '../data/pictos.js'
-import { PLAQUES_3D } from './enquete.js'
+import { PLAQUES_3D, PLAQUES_INSTABLES } from './enquete.js'
 
 const ATRIUM = 12 // atrium carré de 12 m, plus haut que les salles
 const H_ATRIUM = 5.6
@@ -26,13 +26,19 @@ const TEINTES = { sante: '#d9a27f', planete: '#94bf8c', numerique: '#86a3d4', es
 const ORIENTATIONS = [Math.PI / 2, 0, -Math.PI / 2, Math.PI]
 const angle = a => Math.atan2(Math.sin(a), Math.cos(a))
 
+// Netteté des textures dessinées : `finesse` multiplie la définition des canvas (les dessins gardent leurs
+// coordonnées logiques), `anisotropie` garde les tableaux nets vus de biais. Réglées par creerMusee selon la machine.
+let finesse = 1
+let anisotropie = 4
 function toile (l, h, dessiner) {
   const c = document.createElement('canvas')
-  c.width = l; c.height = h
-  dessiner(c.getContext('2d'), l, h)
+  c.width = Math.round(l * finesse); c.height = Math.round(h * finesse)
+  const g = c.getContext('2d')
+  g.scale(c.width / l, c.height / h)
+  dessiner(g, l, h)
   const t = new CanvasTexture(c)
   t.colorSpace = SRGBColorSpace
-  t.anisotropy = 4
+  t.anisotropy = anisotropie
   return t
 }
 
@@ -43,27 +49,65 @@ function redresser (t) {
   return t
 }
 
-// Face du médaillon : argile claire, gravure en relief (ombre + reflet), comme sur le site.
+// Gravure au trait centrée en (cx, cy), en relief (reflet + ombre). Webb : miroir doré plein.
+function graver (g, oeuvre, cx, cy, taille, couleur, reflet = 'rgba(255,255,255,.9)') {
+  g.save()
+  const webb = oeuvre === 'webb'
+  const echelle = webb ? taille / 100 : taille / 64
+  g.translate(cx, cy); g.scale(echelle, echelle)
+  g.translate(webb ? -60 : -32, webb ? -50 : -32)
+  const chemin = new Path2D(webb ? WEBB : PICTOS[oeuvre])
+  g.lineCap = 'round'; g.lineJoin = 'round'
+  if (webb) {
+    g.fillStyle = '#c9a227'; g.strokeStyle = '#7a5f0e'; g.lineWidth = 1
+    g.fill(chemin); g.stroke(chemin)
+  } else {
+    g.lineWidth = 2.4
+    g.strokeStyle = reflet; g.translate(-0.5, -0.5); g.stroke(chemin)
+    g.strokeStyle = 'rgba(40,32,20,.4)'; g.translate(1.2, 1.2); g.stroke(chemin)
+    g.strokeStyle = couleur; g.translate(-0.7, -0.7); g.stroke(chemin)
+  }
+  g.restore()
+}
+
+// Face du médaillon (emblème de salle) : argile claire, gravure en relief, comme sur le site.
 function texteMedaillon (oeuvre, couleur) {
   return toile(512, 512, (g, l) => {
     const fond = g.createRadialGradient(l * 0.38, l * 0.32, 20, l / 2, l / 2, l / 2)
     fond.addColorStop(0, '#fffdf7'); fond.addColorStop(1, '#d9d1c0')
     g.fillStyle = fond; g.fillRect(0, 0, l, l)
-    const webb = oeuvre === 'webb'
-    const echelle = webb ? l / 100 * 0.62 : l / 64 * 0.6
-    g.translate(l / 2, l / 2); g.scale(echelle, echelle)
-    g.translate(webb ? -60 : -32, webb ? -50 : -32)
-    const chemin = new Path2D(webb ? WEBB : PICTOS[oeuvre])
-    g.lineCap = 'round'; g.lineJoin = 'round'
-    if (webb) {
-      g.fillStyle = '#c9a227'; g.strokeStyle = '#7a5f0e'; g.lineWidth = 1
-      g.fill(chemin); g.stroke(chemin)
-      return
+    graver(g, oeuvre, l / 2, l / 2, l * 0.6, couleur)
+  })
+}
+
+// Tableau d'une œuvre : ciel dégradé aux couleurs de la salle, hachures de gravure, astre,
+// gravure en grand et lieu en bas. Souvenirs du futur : bleu mémoire et pointillés qui s'effacent.
+function texteTableau (o, teinte) {
+  return toile(640, 800, (g, l, h) => {
+    const base = new Color(o.futur ? '#2f7a8c' : teinte)
+    const hex = c => `#${c.getHexString()}`
+    const fond = g.createLinearGradient(0, 0, 0, h)
+    fond.addColorStop(0, hex(base.clone().lerp(new Color('#fff6e4'), 0.35)))
+    fond.addColorStop(0.55, hex(base.clone().multiplyScalar(0.85)))
+    fond.addColorStop(1, hex(base.clone().multiplyScalar(0.32)))
+    g.fillStyle = fond; g.fillRect(0, 0, l, h)
+    g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 2
+    for (let x = -h; x < l; x += 12) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + h, h); g.stroke() }
+    const cx = l / 2
+    const cy = h * 0.42
+    const astre = g.createRadialGradient(cx, cy, 8, cx, cy, l * 0.46)
+    astre.addColorStop(0, 'rgba(255,250,232,.8)'); astre.addColorStop(0.55, 'rgba(255,250,232,.3)'); astre.addColorStop(1, 'rgba(255,250,232,0)')
+    g.fillStyle = astre; g.fillRect(0, 0, l, h)
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2
+    for (const k of [0.33, 0.38, 0.43]) { g.beginPath(); g.arc(cx, cy, l * k, 0, Math.PI * 2); g.stroke() }
+    if (o.futur) {
+      g.fillStyle = 'rgba(220,245,250,.5)'
+      for (let k = 0; k < 140; k++) { const a = k * 2.4; const r = l * (0.2 + (k % 13) / 26); g.fillRect(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 3, 3) }
     }
-    g.lineWidth = 2.4
-    g.strokeStyle = 'rgba(255,255,255,.9)'; g.translate(-0.5, -0.5); g.stroke(chemin)
-    g.strokeStyle = 'rgba(60,50,30,.35)'; g.translate(1.2, 1.2); g.stroke(chemin)
-    g.strokeStyle = couleur; g.translate(-0.7, -0.7); g.stroke(chemin)
+    graver(g, o.illu === 'webb' ? 'webb' : o.picto, cx, cy, l * 0.56, hex(base.clone().multiplyScalar(0.3)), 'rgba(255,255,255,.75)')
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, h - 150, l, 150)
+    g.fillStyle = '#fff8ea'; g.font = `600 40px ${SERIF}`; g.textAlign = 'center'
+    ecrire(g, o.lieu ?? '', cx, h - 92, l - 80, 46)
   })
 }
 
@@ -98,6 +142,7 @@ function textePanneau (titre, texte) {
 
 // Écran du boîtier Gardien-Air : trois mesures et un état.
 function dessinerCapteur (g, l, h, { alerte = false, lignes = [] } = {}) {
+  g.setTransform(g.canvas.width / l, 0, 0, g.canvas.height / h, 0, 0)
   g.fillStyle = alerte ? '#3a1414' : '#10201c'; g.fillRect(0, 0, l, h)
   g.fillStyle = alerte ? '#ff9b8a' : '#8fe3c8'; g.font = `600 30px ${SERIF}`
   g.fillText('Gardien-Air', 22, 44)
@@ -116,13 +161,18 @@ const halo = () => toile(256, 256, (g, l) => {
 // Lambert plutôt que PBR : rendu argile mat, bien moins de calcul par pixel.
 const mat = (couleur, extra = {}) => new MeshLambertMaterial({ color: new Color(couleur), ...extra })
 
-/** Crée la scène dans `canvas`. `etapes` : [{ type: 'porte'|'oeuvre', salle, oeuvre?, i }]. */
-export function creerMusee (canvas, etapes, { calme = false, logiciel = false, surClic = () => {} } = {}) {
-  // Performance : antialiasing seulement sur écran standard, résolution plafonnée puis adaptée à la machine.
+/** Crée la scène dans `canvas`. `etapes` : [{ type: 'atrium'|'porte'|'oeuvre', salle?, oeuvre?, i }].
+ * `surClic(i)` : œuvre cliquée ; `surProche(i)` : étape devant laquelle le visiteur s'est arrêté en marchant. */
+export function creerMusee (canvas, etapes, { calme = false, logiciel = false, surClic = () => {}, surProche = () => {} } = {}) {
+  // Netteté : rendu à la densité réelle de l'écran (plafonnée à 2), antialiasing, textures en haute définition.
+  // La résolution baisse ensuite seulement si la machine peine (voir adapter).
   // Rendu logiciel (sans GPU) : définition réduite, pas d'antialiasing, pas d'ambiance animée.
-  const renderer = new WebGLRenderer({ canvas, antialias: !logiciel && devicePixelRatio < 1.5, powerPreference: 'default' })
-  let ratio = logiciel ? 0.6 : Math.min(devicePixelRatio, 1.25)
+  const renderer = new WebGLRenderer({ canvas, antialias: !logiciel, powerPreference: logiciel ? 'default' : 'high-performance' })
+  const mobile = matchMedia('(pointer: coarse)').matches
+  let ratio = logiciel ? 0.6 : Math.min(devicePixelRatio, 2)
   renderer.setPixelRatio(ratio)
+  finesse = logiciel ? 0.6 : mobile ? 1.2 : 1.6
+  anisotropie = logiciel ? 1 : renderer.capabilities.getMaxAnisotropy()
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.outputColorSpace = SRGBColorSpace
 
@@ -177,16 +227,112 @@ export function creerMusee (canvas, etapes, { calme = false, logiciel = false, s
   const portes = [] // pose devant la porte de chaque salle, côté atrium
   const cliquable = (objet, i) => { objet.userData.etape = i; cliquables.push(objet) }
 
-  function panneau (groupe) {
-    const p = new Mesh(new BoxGeometry(1.9, 2.5, 0.08), mat('#f4efe4'))
-    p.position.set(0, 2, 0.04)
+  // Navigation libre : zones où l'on peut marcher (rectangles, repère du monde) et obstacles ronds.
+  const MARGE = 0.35
+  const zones = []
+  const pieces = [] // emprise de chaque salle, pour savoir où se trouve le visiteur
+  const obstacles = []
+  const rectangle = (monde, x0, z0, x1, z1) => {
+    const a = monde(x0, 0, z0)
+    const b = monde(x1, 0, z1)
+    return { x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), z0: Math.min(a.z, b.z), z1: Math.max(a.z, b.z) }
+  }
+  const dans = (r, x, z) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1
+  const praticable = (x, z) => zones.some(r => dans(r, x, z)) && !obstacles.some(o => Math.hypot(x - o.x, z - o.z) < o.r)
+  const bord = ATRIUM / 2 - EP / 2 - MARGE
+  zones.push({ x0: -bord, x1: bord, z0: -bord, z1: bord })
+  for (const x of [-1, 1]) for (const z of [-1, 1]) obstacles.push({ x: x * 4.7, z: z * 4.7, r: 0.36 + MARGE })
+  obstacles.push({ x: 0, z: 0, r: 0.65 + MARGE })
+
+  // Une sculpture au centre de chaque salle ; elles tournent doucement pendant l'ambiance.
+  const tournants = []
+  // Plaques instables (faille de mémoire) : elles changent quand elles quittent le champ de vision.
+  const instables = []
+  const plaques = new Map()
+  const champ = new Frustum()
+  const matrice = new Matrix4()
+  const centre = new Vector3()
+  function observer () {
+    if (!instables.length) return
+    champ.setFromProjectionMatrix(matrice.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+    for (const p of instables) {
+      p.plaque.getWorldPosition(centre)
+      const vue = champ.containsPoint(centre) && centre.distanceTo(camera.position) < 9
+      if (p.vue && !vue) {
+        p.k = (p.k + 1) % p.variantes.length
+        p.plaque.material.map.dispose()
+        p.plaque.material.map = textePlaque(p.variantes[p.k], p.o.titre, p.o.futur)
+      }
+      p.vue = vue
+    }
+  }
+  function sculpture (id, teinte) {
+    const g = new Group()
+    boite(g, 0.9, 0.8, 0.9, mat('#e6dfd0'), 0, 0.4, 0)
+    const vif = mat(teinte, { emissive: teinte, emissiveIntensity: 0.3 })
+    const tete = new Group()
+    g.add(tete)
+    if (id === 'sante') {
+      // Double hélice d'ADN.
+      const bille = new SphereGeometry(0.065, 12, 8)
+      const barreau = new CylinderGeometry(0.014, 0.014, 0.6, 6)
+      const clair = mat('#f4efe4')
+      for (let k = 0; k < 22; k++) {
+        const a = k * 0.55
+        const y = 0.98 + k * 0.08
+        for (const [d, m] of [[0, vif], [Math.PI, or]]) plan(tete, bille, m, Math.cos(a + d) * 0.3, y, Math.sin(a + d) * 0.3)
+        if (k % 2 === 0) { const b = plan(tete, barreau, clair, 0, y, 0); b.rotation.set(0, -a, Math.PI / 2) }
+      }
+      tournants.push({ o: tete, v: 0.35 })
+    } else if (id === 'planete') {
+      // Éolienne.
+      plan(tete, new CylinderGeometry(0.04, 0.07, 2, 12), mat('#f4efe4'), 0, 1.8, 0)
+      boite(tete, 0.16, 0.14, 0.3, mat('#f4efe4'), 0, 2.82, 0)
+      const rotor = new Group()
+      rotor.position.set(0, 2.82, 0.18)
+      for (let k = 0; k < 3; k++) {
+        const pale = new Group()
+        pale.rotation.z = k * Math.PI * 2 / 3
+        boite(pale, 0.07, 0.95, 0.02, vif, 0, 0.5, 0)
+        rotor.add(pale)
+      }
+      tete.add(rotor)
+      tournants.push({ o: rotor, v: 0.9, axe: 'z' })
+    } else if (id === 'numerique') {
+      // Cube de données : 27 cellules, quelques-unes allumées.
+      const cellule = new BoxGeometry(0.17, 0.17, 0.17)
+      const eteint = mat('#d8d1c2')
+      tete.position.y = 1.35
+      for (let k = 0; k < 27; k++) plan(tete, cellule, k % 4 === 0 ? vif : eteint, (k % 3 - 1) * 0.26, (Math.floor(k / 3) % 3 - 1) * 0.26, (Math.floor(k / 9) - 1) * 0.26)
+      tete.rotation.set(0.5, 0.6, 0)
+      tournants.push({ o: tete, v: 0.25 })
+    } else {
+      // Planète à anneau et sa lune.
+      plan(tete, new SphereGeometry(0.42, 32, 24), vif, 0, 1.65, 0)
+      const anneau = plan(tete, new TorusGeometry(0.68, 0.025, 8, 64), or, 0, 1.65, 0)
+      anneau.rotation.set(Math.PI / 2.4, 0, 0.3)
+      const orbite = new Group()
+      orbite.position.y = 1.65
+      plan(orbite, new SphereGeometry(0.09, 16, 12), mat('#efe9dc'), 0.95, 0.2, 0)
+      tete.add(orbite)
+      tournants.push({ o: orbite, v: 0.4 })
+    }
+    return g
+  }
+
+  function tableau (groupe, o, teinte) {
     if (!logiciel) {
-      const lumiere = new Mesh(new PlaneGeometry(3.6, 3.6), new MeshBasicMaterial({ map: textureHalo, transparent: true, blending: AdditiveBlending, depthWrite: false, opacity: 0.5 }))
-      lumiere.position.set(0, 2.5, 0.01)
+      const lumiere = new Mesh(new PlaneGeometry(3.6, 3.6), new MeshBasicMaterial({ map: textureHalo, transparent: true, blending: AdditiveBlending, depthWrite: false, opacity: 0.3 }))
+      lumiere.position.set(0, 2.7, 0.01)
       groupe.add(lumiere)
     }
-    groupe.add(p)
-    return p
+    const cadre = boite(groupe, 1.84, 2.24, 0.1, mat('#b8902c', { emissive: new Color('#5a4410'), emissiveIntensity: 0.3 }), 0, 2.25, 0.05)
+    const passe = new MeshBasicMaterial({ color: '#e9e2d3', transparent: true })
+    plan(groupe, new PlaneGeometry(1.66, 2.06), passe, 0, 2.25, 0.101)
+    // Toile non éclairée : couleurs fidèles, jamais brûlées par le projecteur.
+    const face = new MeshBasicMaterial({ map: texteTableau(o, teinte), transparent: true })
+    const toileM = plan(groupe, new PlaneGeometry(1.44, 1.8), face, 0, 2.25, 0.102)
+    return { cadre, toile: toileM, face, passe }
   }
 
   const salles = [...new Set(etapes.map(e => e.salle).filter(Boolean))]
@@ -236,16 +382,29 @@ export function creerMusee (canvas, etapes, { calme = false, logiciel = false, s
     const verriere = new MeshBasicMaterial({ color: '#fff3d6' })
     plan(aile, new PlaneGeometry(4.2, 4.2), verriere, 0, HAUTEUR - 0.01, zc, Math.PI / 2)
     plan(aile, new PlaneGeometry(4.4, 6.6), mat(teinte.clone().multiplyScalar(0.42)), 0, 0.01, zc, -Math.PI / 2)
-    boite(aile, 2.4, 0.45, 0.6, mat('#6b5642'), 0, 0.225, zc + 0.4)
+    const zBanc = zc + 1.8
+    const zSculpture = zc - 0.2
+    boite(aile, 2.4, 0.45, 0.6, mat('#6b5642'), 0, 0.225, zBanc)
+    const statue = sculpture(salle.id, teinte)
+    statue.position.set(0, 0, zSculpture)
+    aile.add(statue)
 
-    // Gardien-Air : boîtier mural près de l'entrée, écran et voyant mis à jour en direct.
+    // Où l'on marche : la salle, le passage de la porte ; le banc et la sculpture font obstacle.
+    zones.push(rectangle(monde, -LARGEUR / 2 + MARGE, -PROFONDEUR + MARGE, LARGEUR / 2 - MARGE, -EP / 2 - MARGE))
+    zones.push(rectangle(monde, -PORTE_L / 2 + MARGE, -EP / 2 - MARGE - 0.1, PORTE_L / 2 - MARGE, EP / 2 + MARGE + 0.1))
+    pieces[r] = rectangle(monde, -LARGEUR / 2, -PROFONDEUR, LARGEUR / 2, -EP / 2)
+    for (const x of [-0.8, 0, 0.8]) { const p = monde(x, 0, zBanc); obstacles.push({ x: p.x, z: p.z, r: 0.45 + MARGE }) }
+    const ps = monde(0, 0, zSculpture)
+    obstacles.push({ x: ps.x, z: ps.z, r: 0.65 + MARGE })
+
+    // Gardien-Air : boîtier sur le mur d'entrée, côté salle ; écran et voyant mis à jour en direct.
     const ecran = document.createElement('canvas')
-    ecran.width = 256; ecran.height = 288
+    ecran.width = Math.round(256 * finesse); ecran.height = Math.round(288 * finesse)
     const texEcran = new CanvasTexture(ecran)
     texEcran.colorSpace = SRGBColorSpace
     const boitier = new Group()
-    boitier.position.set(-LARGEUR / 2, 0, -1.3)
-    boitier.rotation.y = Math.PI / 2
+    boitier.position.set(-3.4, 0, -EP / 2)
+    boitier.rotation.y = Math.PI
     boite(boitier, 0.5, 0.62, 0.08, mat('#e6dfd0'), 0, 1.6, 0.04)
     plan(boitier, new PlaneGeometry(0.42, 0.47), new MeshBasicMaterial({ map: texEcran }), 0, 1.62, 0.085)
     const led = plan(boitier, new SphereGeometry(0.03, 16, 12), mat('#3ddc84', { emissive: new Color('#3ddc84'), emissiveIntensity: 1.4 }), 0.19, 1.86, 0.09)
@@ -257,9 +416,9 @@ export function creerMusee (canvas, etapes, { calme = false, logiciel = false, s
       // Vitrine des Nuitudiants : la réussite proposée par le visiteur, exposée dans l'atrium.
       const groupe = new Group()
       groupe.position.set(3.2, 0, EP / 2 + 0.01)
-      panneau(groupe)
+      boite(groupe, 1.9, 2.5, 0.08, mat('#f4efe4'), 0, 2, 0.04)
       const toileV = document.createElement('canvas')
-      toileV.width = 768; toileV.height = 768
+      toileV.width = toileV.height = Math.round(768 * finesse)
       const tex = new CanvasTexture(toileV)
       tex.colorSpace = SRGBColorSpace
       const texte = new Mesh(new PlaneGeometry(1.6, 1.6), new MeshBasicMaterial({ map: tex }))
@@ -272,12 +431,13 @@ export function creerMusee (canvas, etapes, { calme = false, logiciel = false, s
     const iPorte = etapes.findIndex(e => e.type === 'porte' && e.salle === salle)
     if (iPorte >= 0) { cliquable(nom, iPorte); cliquable(embleme, iPorte); poses[iPorte] = portes[r] }
 
-    // Emplacements dans le sens de la visite : mur gauche, fond, mur droit. Cartel de salle au fond, à gauche.
+    // Emplacements dans le sens de la visite : mur gauche, fond, mur droit (8 œuvres au plus).
+    // Le cartel de salle accueille le visiteur sur le mur d'entrée.
     const fond = -PROFONDEUR
     const oeuvres = etapes.filter(e => e.type === 'oeuvre' && e.salle === salle)
-    const places = oeuvres.length > 5
-      ? [{ mur: -1, z: -3.3 }, { mur: -1, z: -6.7 }, { x: -2.6, z: fond }, { x: 2.6, z: fond }, { mur: 1, z: -6.7 }, { mur: 1, z: -3.3 }]
-      : [{ mur: -1, z: -3.3 }, { mur: -1, z: -6.7 }, { x: 0, z: fond }, { mur: 1, z: -6.7 }, { mur: 1, z: -3.3 }]
+    const places = oeuvres.length > 6
+      ? [{ mur: -1, z: -2.4 }, { mur: -1, z: -5 }, { mur: -1, z: -7.6 }, { x: -2.5, z: fond }, { x: 2.5, z: fond }, { mur: 1, z: -7.6 }, { mur: 1, z: -5 }, { mur: 1, z: -2.4 }]
+      : [{ mur: -1, z: -3.3 }, { mur: -1, z: -6.7 }, { x: -2.5, z: fond }, { x: 2.5, z: fond }, { mur: 1, z: -6.7 }, { mur: 1, z: -3.3 }]
     function accrocher (groupe, place) {
       if (place.mur) {
         groupe.position.set(place.mur * LARGEUR / 2, 0, place.z)
@@ -289,29 +449,20 @@ export function creerMusee (canvas, etapes, { calme = false, logiciel = false, s
       const place = places[k]
       const o = e.oeuvre
       const groupe = new Group()
-      const p = panneau(groupe)
-      const faceM = mat('#ffffff', { map: redresser(texteMedaillon(o.illu === 'webb' ? 'webb' : o.picto, o.futur ? '#2f7a8c' : '#7a5c12')), transparent: true })
-      const tranche = mat('#d9d1c0', { transparent: true })
-      const disque = new Mesh(new CylinderGeometry(0.72, 0.72, 0.18, 72), [tranche, faceM, tranche])
-      disque.rotation.x = Math.PI / 2
-      disque.position.set(0, 2.25, 0.2)
-      const plaque = new Mesh(new PlaneGeometry(1.5, 0.44), new MeshBasicMaterial({ map: textePlaque(PLAQUES_3D[o.id] ?? String(o.annee), o.titre, o.futur) }))
-      plaque.position.set(0, 1.12, 0.09)
-      groupe.add(disque, plaque)
+      const { cadre, toile: toileM, face, passe } = tableau(groupe, o, teinte)
+      const variantes = PLAQUES_INSTABLES[o.id]
+      const plaque = plan(groupe, new PlaneGeometry(1.3, 0.38), new MeshBasicMaterial({ map: textePlaque(variantes?.[0] ?? PLAQUES_3D[o.id] ?? String(o.annee), o.titre, o.futur) }), 0, 0.88, 0.02)
+      if (variantes) instables.push({ plaque, o, variantes, k: 0, vue: false })
+      plaques.set(o.id, { plaque, o })
       accrocher(groupe, place)
-      cliquable(disque, e.i); cliquable(p, e.i)
-      medaillons.set(o.id, { o, face: faceM, tranche, disque, opacite: 1, cible: 1, eclat: 0 })
+      cliquable(toileM, e.i); cliquable(cadre, e.i); cliquable(plaque, e.i)
+      medaillons.set(o.id, { o, face, tranche: passe, phase: k * 1.3, opacite: 1, cible: 1, eclat: 0 })
       poses[e.i] = place.mur
-        ? pose(place.mur * (LARGEUR / 2 - RECUL), place.z, -place.mur * Math.PI / 2, 0, [place.mur * LARGEUR / 2, 2, place.z])
-        : pose(place.x * 0.5, place.z + RECUL, -Math.atan(place.x * 0.5 / RECUL), 0, [place.x, 2, place.z])
+        ? pose(place.mur * (LARGEUR / 2 - RECUL), place.z, -place.mur * Math.PI / 2, 0, [place.mur * LARGEUR / 2, 2.1, place.z])
+        : pose(place.x * 0.5, place.z + RECUL, -Math.atan(place.x * 0.5 / RECUL), 0, [place.x, 2.1, place.z])
     })
-    if (oeuvres.length <= 5) {
-      const cartel = new Group()
-      const texte = new Mesh(new PlaneGeometry(1.5, 1.5), new MeshBasicMaterial({ map: textePanneau(salle.nom, salle.accroche ?? '') }))
-      texte.position.set(0, 1.9, 0.02)
-      cartel.add(texte)
-      accrocher(cartel, { x: -3.2, z: fond })
-    }
+    const cartel = plan(aile, new PlaneGeometry(1.5, 1.5), new MeshBasicMaterial({ map: textePanneau(salle.nom, salle.accroche ?? '') }), 3.4, 1.8, -EP / 2 - 0.02)
+    cartel.rotation.y = Math.PI
   })
 
   // Poussière de mémoire, dans tout le bâtiment.
@@ -342,9 +493,31 @@ ${shader.vertexShader}`.replace('#include <begin_vertex>',
   const vise = { ...depart }
   const cam = { ...depart }
   const cible = new Vector3(0, 2, 0)
-  const souris = new Vector2()
   let chemin = []
   let ici = -1
+  // Marche libre : touches maintenues (clavier ou croix tactile), regard à la souris ou au doigt.
+  const touches = { avant: 0, arriere: 0, gauche: 0, droite: 0, tourneG: 0, tourneD: 0 }
+  const VITESSE = 2.2 // m/s, pas de visiteur
+  const iPortes = salles.map(s => etapes.findIndex(e => e.type === 'porte' && e.salle === s))
+  let dernierProche = 0
+  const salleIci = () => pieces.findIndex(p => p && dans(p, cam.x, cam.z))
+  function arreterGlisse () {
+    chemin = []
+    Object.assign(vise, { x: cam.x, z: cam.z, cap: cam.cap, tangage: cam.tangage })
+  }
+  // L'œuvre devant laquelle on s'arrête devient l'étape courante : le cartel suit la balade.
+  function proche () {
+    let mieux = -1
+    let d0 = 2.8
+    poses.forEach((p, i) => {
+      if (!p || etapes[i].type !== 'oeuvre') return
+      const d = Math.hypot(p.x - cam.x, p.z - cam.z)
+      if (d < d0 && Math.abs(angle(p.cap - cam.cap)) < 0.9) { d0 = d; mieux = i }
+    })
+    ici = salleIci()
+    if (mieux < 0) mieux = ici >= 0 ? iPortes[ici] : 0
+    if (mieux >= 0 && mieux !== dernierProche) { dernierProche = mieux; surProche(mieux) }
+  }
   function prendre (p) {
     Object.assign(vise, { x: p.x, z: p.z, tangage: p.tangage, cap: cam.cap + angle(p.cap - cam.cap) })
     cible.copy(p.vise)
@@ -352,6 +525,7 @@ ${shader.vertexShader}`.replace('#include <begin_vertex>',
   function viser (i) {
     const p = poses[i]
     if (!p) return
+    dernierProche = i
     const trajet = []
     if (ici >= 0 && ici !== p.salle) trajet.push(portes[ici])
     if (p.salle >= 0 && p.salle !== ici) trajet.push(portes[p.salle])
@@ -374,13 +548,16 @@ ${shader.vertexShader}`.replace('#include <begin_vertex>',
   let activite = performance.now()
   const durees = []
   // Résolution adaptative : si les images actives dépassent ~25 ms, on baisse la définition.
+  // Les pauses (onglet en arrière-plan, reprise après inactivité) ne comptent pas : seule la médiane juge.
   function adapter (duree) {
+    if (duree > 120) return
     durees.push(duree)
     if (durees.length < 40) return
-    const moyenne = durees.reduce((a, b) => a + b) / durees.length
+    const mediane = durees.sort((a, b) => a - b)[durees.length >> 1]
     durees.length = 0
-    if (moyenne > 25 && ratio > 0.6) {
-      ratio = Math.max(0.6, ratio - 0.25)
+    const plancher = logiciel ? 0.6 : 0.85
+    if (mediane > 25 && ratio > plancher) {
+      ratio = Math.max(plancher, ratio - 0.25)
       renderer.setPixelRatio(ratio)
     }
   }
@@ -389,34 +566,56 @@ ${shader.vertexShader}`.replace('#include <begin_vertex>',
     const ecart = t - t0
     const dt = Math.min(0.1, ecart / 1000); t0 = t
     const k = 1 - Math.exp(-dt * (chemin.length ? 3.6 : 2.4))
-    for (const c of ['x', 'z', 'cap', 'tangage']) cam[c] += (vise[c] - cam[c]) * k
-    if (chemin.length && Math.hypot(vise.x - cam.x, vise.z - cam.z) < 0.6 && Math.abs(vise.cap - cam.cap) < 0.35) prendre(chemin.shift())
+    const marche = touches.avant - touches.arriere
+    const lateral = touches.droite - touches.gauche
+    const tour = touches.tourneG - touches.tourneD
+    const marcheLibre = marche || lateral || tour
+    if (marcheLibre) {
+      if (chemin.length || Math.hypot(vise.x - cam.x, vise.z - cam.z) > 0.01) arreterGlisse()
+      vise.cap = cam.cap += tour * dt * 1.7
+      const s = Math.sin(cam.cap)
+      const c = Math.cos(cam.cap)
+      const n = Math.hypot(marche, lateral) || 1
+      const dx = (-s * marche + c * lateral) / n * VITESSE * dt
+      const dz = (-c * marche - s * lateral) / n * VITESSE * dt
+      // Glisse le long des murs : chaque axe est testé séparément.
+      if (praticable(cam.x + dx, cam.z)) cam.x += dx
+      if (praticable(cam.x, cam.z + dz)) cam.z += dz
+      vise.x = cam.x; vise.z = cam.z
+      cible.set(cam.x - s * 3, 2, cam.z - c * 3)
+      proche()
+    } else {
+      for (const c of ['x', 'z', 'cap', 'tangage']) cam[c] += (vise[c] - cam[c]) * k
+      if (chemin.length && Math.hypot(vise.x - cam.x, vise.z - cam.z) < 0.6 && Math.abs(vise.cap - cam.cap) < 0.35) prendre(chemin.shift())
+    }
     camera.position.set(cam.x, YEUX, cam.z)
-    camera.rotation.y = cam.cap - souris.x * 0.12
-    camera.rotation.x = cam.tangage + 0.03 - souris.y * 0.06
+    camera.rotation.y = cam.cap
+    camera.rotation.x = cam.tangage + 0.03
     projecteur.position.set(cam.x, HAUTEUR - 0.2, cam.z)
     projecteur.target.position.lerp(cible, Math.min(1, k * 2))
     lanterne.position.set(cam.x, HAUTEUR - 0.6, cam.z)
 
     const ambiance = !calme && !logiciel && t - activite < 20000
-    let anime = chemin.length > 0 || ['x', 'z', 'cap', 'tangage'].some(c => Math.abs(vise[c] - cam[c]) > 0.002) || projecteur.target.position.distanceTo(cible) > 0.01
+    let anime = !!marcheLibre || chemin.length > 0 || ['x', 'z', 'cap', 'tangage'].some(c => Math.abs(vise[c] - cam[c]) > 0.002) || projecteur.target.position.distanceTo(cible) > 0.01
     for (const m of medaillons.values()) {
       m.opacite += (m.cible - m.opacite) * k
-      const vacille = m.cible < 1 && ambiance ? 0.12 * Math.sin(t / 380 + m.disque.position.z) : 0
+      const vacille = m.cible < 1 && ambiance ? 0.12 * Math.sin(t / 380 + m.phase) : 0
       m.face.opacity = m.tranche.opacity = Math.max(0.12, m.opacite + vacille)
       m.eclat = Math.max(0, m.eclat - dt * 0.8)
-      m.face.emissive.setRGB(m.eclat * 0.5, m.eclat * 0.9, m.eclat)
+      m.face.color.setRGB(1 + m.eclat * 0.3, 1 + m.eclat * 0.6, 1 + m.eclat * 0.8)
       if (Math.abs(m.cible - m.opacite) > 0.002 || m.eclat > 0) anime = true
     }
     // Ambiance (poussière, sphère, souvenirs qui vacillent) : 30 images/s au plus,
     // et arrêt complet après 20 s sans interaction. Sobriété énergétique.
-    const actif = anime && (chemin.length > 0 || ['x', 'z', 'cap'].some(c => Math.abs(vise[c] - cam[c]) > 0.002))
+    const actif = anime && (marcheLibre || glisse || chemin.length > 0 || ['x', 'z', 'cap'].some(c => Math.abs(vise[c] - cam[c]) > 0.002))
     if (ambiance) {
       temps.value = t / 1000
       sphere.position.y = 1.45 + Math.sin(t / 900) * 0.06
+      for (const r of tournants) r.o.rotation[r.axe ?? 'y'] += dt * r.v
     }
     if (actif || t - dernierRendu > 32) {
       renderer.render(scene, camera)
+      observer()
       if (actif && dernierRendu) adapter(ecart)
       dernierRendu = t
     }
@@ -439,25 +638,47 @@ ${shader.vertexShader}`.replace('#include <begin_vertex>',
   const visibilite = new IntersectionObserver(([v]) => { horsEcran = !v.isIntersecting; if (!horsEcran) reveiller() })
   visibilite.observe(canvas)
 
+  // Regarder autour : glisser à la souris ou au doigt. Un clic sans glisser amène devant l'œuvre visée.
+  let appui = null
+  let glisse = false
+  function presser (ev) {
+    appui = { x: ev.clientX, y: ev.clientY, distance: 0 }
+    canvas.setPointerCapture(ev.pointerId)
+  }
   function bouge (ev) {
-    if (calme) return
-    const r = canvas.getBoundingClientRect()
-    souris.set(((ev.clientX - r.left) / r.width) * 2 - 1, ((ev.clientY - r.top) / r.height) * 2 - 1)
+    if (!appui) return
+    const dx = ev.clientX - appui.x
+    const dy = ev.clientY - appui.y
+    appui.x = ev.clientX; appui.y = ev.clientY
+    appui.distance += Math.abs(dx) + Math.abs(dy)
+    if (appui.distance < 5) return
+    if (chemin.length) arreterGlisse()
+    vise.cap = cam.cap += dx * 0.005
+    vise.tangage = cam.tangage = Math.max(-0.5, Math.min(0.5, cam.tangage + dy * 0.004))
+    cible.set(cam.x - Math.sin(cam.cap) * 3, 2, cam.z - Math.cos(cam.cap) * 3)
+    glisse = true
+    proche()
     reveiller()
   }
+  function relacher () { setTimeout(() => { appui = null; glisse = false }) }
   const rayon = new Raycaster()
   function clic (ev) {
+    if (appui && appui.distance >= 5) return
     const r = canvas.getBoundingClientRect()
     rayon.setFromCamera(new Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), camera)
     const touche = rayon.intersectObjects(cliquables, false)[0]
     if (touche) surClic(touche.object.userData.etape)
   }
+  canvas.addEventListener('pointerdown', presser)
   canvas.addEventListener('pointermove', bouge)
+  canvas.addEventListener('pointerup', relacher)
+  canvas.addEventListener('pointercancel', relacher)
   canvas.addEventListener('click', clic)
 
   function ecrireVitrine (texte) {
     if (!vitrine) return
     const g = vitrine.toile.getContext('2d')
+    g.setTransform(vitrine.toile.width / 768, 0, 0, vitrine.toile.height / 768, 0, 0)
     g.clearRect(0, 0, 768, 768)
     g.fillStyle = '#f6f1e6'; g.fillRect(0, 0, 768, 768)
     g.fillStyle = '#2f7a8c'; g.font = `600 56px ${SERIF}`
@@ -471,6 +692,25 @@ ${shader.vertexShader}`.replace('#include <begin_vertex>',
 
   return {
     viser,
+    /** Marche libre : `nom` parmi avant, arriere, gauche, droite, tourneG, tourneD ; `actif` tant que la touche est tenue. */
+    pousser (nom, actif) {
+      if (!(nom in touches)) return
+      touches[nom] = actif ? 1 : 0
+      if (actif) reveiller()
+    },
+    /** Failles consignées : leur plaque 3D reprend la bonne date et ne bouge plus. */
+    reparer (trouvees) {
+      for (const id of trouvees) {
+        const p = plaques.get(id)
+        if (!p || !(id in PLAQUES_3D || id in PLAQUES_INSTABLES) || p.restauree) continue
+        const i = instables.findIndex(x => x.plaque === p.plaque)
+        if (i >= 0) instables.splice(i, 1)
+        p.plaque.material.map.dispose()
+        p.plaque.material.map = textePlaque(String(p.o.annee), p.o.titre, p.o.futur)
+        p.restauree = true
+      }
+      reveiller(false)
+    },
     /** Gardien-Air de la salle r : { alerte, lignes } (3 lignes de mesures). */
     capteur (r, etat) {
       const c = capteurs[r]
@@ -508,7 +748,7 @@ ${shader.vertexShader}`.replace('#include <begin_vertex>',
     detruire () {
       cancelAnimationFrame(boucle)
       taille.disconnect(); visibilite.disconnect()
-      canvas.removeEventListener('pointermove', bouge); canvas.removeEventListener('click', clic)
+      for (const [type, f] of [['pointerdown', presser], ['pointermove', bouge], ['pointerup', relacher], ['pointercancel', relacher], ['click', clic]]) canvas.removeEventListener(type, f)
       scene.traverse(obj => {
         obj.geometry?.dispose()
         for (const m of [obj.material].flat().filter(Boolean)) { m.map?.dispose(); m.dispose() }

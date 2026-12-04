@@ -1,22 +1,37 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { SALLES, OEUVRES } from '../data/salles.js'
 import { LETTRE } from '../data/recit.js'
 import GravurePicto from '../components/GravurePicto.vue'
 import MiroirWebb from '../components/MiroirWebb.vue'
-import { CAPACITE, RESERVATIONS } from '../data/visite.js'
-import { placesAffichees } from '../lib/detective.js'
+import { useDetective } from '../composables/useDetective.js'
 import { oeuvreDuJour } from '../lib/collection.js'
 import { useCarnet } from '../composables/useCarnet.js'
 import { usePrologue } from '../composables/usePrologue.js'
 import { useEnquete } from '../composables/useEnquete.js'
-import { ANOMALIES } from '../lib/enquete.js'
+import { ANOMALIES, INDICES, phrase, prochainIndice } from '../lib/enquete.js'
+import { signaler } from '../composables/useMascotte.js'
+import { useStoredGlobal } from '../composables/useStored.js'
 
-const places = placesAffichees(CAPACITE, RESERVATIONS)
+// Même chiffre que la page de visite, corrections acceptées comprises.
+const { affichees: places } = useDetective()
 const duJour = oeuvreDuJour(OEUVRES, new Date())
 const carnet = useCarnet()
 const { rejouer } = usePrologue()
 const enquete = useEnquete()
+// Indices à la demande : Mnémo dit où chercher la prochaine faille, jamais ce qu'elle est.
+const indicesPris = useStoredGlobal('enquete.indices', 0)
+// Chaque faille rend un mot ; la salle oubliée, une fois signalée, rejoint le compte des salles.
+const mots = computed(() => phrase(enquete.trouvees.value))
+const salle0 = computed(() => enquete.trouvees.value.includes('salle0'))
+const indice = ref('')
+function demanderIndice () {
+  const id = prochainIndice(enquete.trouvees.value)
+  if (!id) return
+  indicesPris.value++
+  indice.value = INDICES[id]
+  signaler('indice', `Un indice : ${INDICES[id]}`, 2)
+}
 const souvenirsDe = s => OEUVRES.filter(o => o.salle === s && o.futur)
 const ravivesDe = s => souvenirsDe(s).filter(o => carnet.estSauve(o.id)).length
 const lettre = ref(null)
@@ -38,7 +53,7 @@ const FRISE = [
       <p class="lead">
         Une requête absurde à une IA, et te voilà projeté vingt ans plus tard, dans un monde qui a appris à vivre
         intelligemment. Tu en es revenu les yeux pleins d’images, mais elles se brouillent déjà. Ce musée est ta seule
-        chance de les transmettre : {{ SALLES.length }} salles ouvertes à toutes et à tous, de 2006 à 2046.
+        chance de les transmettre : {{ SALLES.length + (salle0 ? 1 : 0) }} salles ouvertes à toutes et à tous, de 2006 à 2046.
       </p>
       <div class="actions">
         <RouterLink class="btn" to="/immersion">Entrer dans le musée en 3D</RouterLink>
@@ -77,7 +92,7 @@ const FRISE = [
       </li>
       <li class="etape oubliee">
         <div class="medaillon"><GravurePicto nom="oubliees" /></div>
-        <p class="numero">Salle 0</p>
+        <p class="numero">Salle 0<span v-if="salle0" class="restaure">retrouvée</span></p>
         <h3><RouterLink to="/salles/oubliees">Les réussites oubliées</RouterLink></h3>
         <p>Ce qui aurait dû marcher, et dont personne ne se souvient.</p>
       </li>
@@ -109,10 +124,22 @@ const FRISE = [
     <h2 id="titre-enquete">Ton carnet d’enquête</h2>
     <p class="lead"><span class="chiffre">{{ enquete.nombre.value }}</span> sur {{ enquete.total }} failles de mémoire consignées.</p>
     <p>Le voyage a laissé des traces : des détails se contredisent, d’autres manquent. Quand quelque chose cloche sur un cartel, en salle ou en 3D, signale-le. Certaines failles se cachent hors des cadres.</p>
+    <div v-if="enquete.nombre.value < enquete.total" class="indice">
+      <button type="button" class="secondary" @click="demanderIndice">Demander un indice à Mnémo</button>
+      <p v-if="indice" class="indice-texte">{{ indice }}</p>
+      <p v-if="indicesPris" class="discret">Indices demandés : {{ indicesPris }}</p>
+    </div>
+    <p class="fragments">
+      <span class="visually-hidden">Phrase de mémoire, un mot par faille :</span>
+      <span v-for="(m, k) in mots" :key="k" :class="{ manque: !m }">{{ m ?? '…' }}</span>
+    </p>
     <ol v-if="enquete.nombre.value" class="failles">
       <li v-for="id in enquete.trouvees.value" :key="id">{{ ANOMALIES[id] }}</li>
     </ol>
-    <p v-if="enquete.nombre.value === enquete.total"><strong>Enquête bouclée.</strong> Ta mémoire de 2046 n’a plus de secret pour toi.</p>
+    <div v-if="enquete.nombre.value === enquete.total" class="epilogue">
+      <p><strong>Enquête bouclée.</strong> Chaque faille est réparée là où tu l’as trouvée.</p>
+      <p>En 2046, personne ne m’a dit que l’avenir était écrit. On m’a montré des archives, des mesures, des preuves recoupées. Les réussites que tu as vues ici ont tenu parce que quelqu’un a vérifié avant d’y croire. C’est ce que tu viens de faire.</p>
+    </div>
   </section>
 
   <section aria-labelledby="titre-jour">

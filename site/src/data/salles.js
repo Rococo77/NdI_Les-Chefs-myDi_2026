@@ -8,11 +8,25 @@ export const SALLES = [
     accroche: 'Soigner mieux, plus tôt, pour tout le monde.',
     oeuvres: [
       {
+        annee: 2006,
+        titre: 'Le vaccin contre les papillomavirus',
+        picto: 'hpv',
+        lieu: 'États-Unis, Europe',
+        texte: 'Un vaccin protège contre les virus responsables de la plupart des cancers du col de l’utérus. Là où il est généralisé, ces cancers reculent nettement.'
+      },
+      {
         annee: 2012,
         titre: 'Les ciseaux génétiques CRISPR-Cas9',
         picto: 'crispr',
         lieu: 'Umeå, Berkeley',
         texte: 'Emmanuelle Charpentier et Jennifer Doudna décrivent un outil capable de couper l’ADN avec précision. Prix Nobel de chimie 2020.'
+      },
+      {
+        annee: 2013,
+        titre: 'Le cœur artificiel autonome',
+        picto: 'coeur',
+        lieu: 'Paris',
+        texte: 'À l’hôpital européen Georges-Pompidou, une équipe implante un cœur artificiel complet, conçu pour battre seul pendant des années.'
       },
       {
         annee: 2020,
@@ -28,6 +42,13 @@ export const SALLES = [
         lieu: 'Monde entier',
         texte: 'Développés en moins d’un an face à la pandémie de COVID-19, ils ouvrent la voie à des vaccins conçus en quelques semaines.',
         plaque: 'Première injection humaine : 14 mars 2031.'
+      },
+      {
+        annee: 2021,
+        titre: 'Un premier vaccin contre le paludisme',
+        picto: 'rtss',
+        lieu: 'Organisation mondiale de la santé',
+        texte: 'Après trente ans de recherche, l’OMS recommande un vaccin contre le paludisme pour les jeunes enfants d’Afrique subsaharienne.'
       },
       {
         annee: 2033,
@@ -61,6 +82,13 @@ export const SALLES = [
         texte: 'Pour la première fois, presque tous les pays du monde s’engagent à limiter le réchauffement bien en dessous de 2 °C.'
       },
       {
+        annee: 2016,
+        titre: 'L’amendement de Kigali',
+        picto: 'kigali',
+        lieu: 'Kigali',
+        texte: 'Les pays s’engagent à réduire les gaz des frigos et climatiseurs, qui réchauffent la planète. Jusqu’à un demi-degré évité d’ici 2100.'
+      },
+      {
         annee: 2020,
         titre: 'Le solaire, électricité la moins chère de l’histoire',
         picto: 'solaire',
@@ -73,6 +101,20 @@ export const SALLES = [
         picto: 'fusion',
         lieu: 'Livermore',
         texte: 'Une expérience de fusion produit plus d’énergie que celle apportée par les lasers à la cible. Une première.'
+      },
+      {
+        annee: 2022,
+        titre: 'Protéger 30 % de la planète',
+        picto: 'kunming',
+        lieu: 'Montréal',
+        texte: 'L’accord de Kunming-Montréal fixe un cap commun : 30 % des terres et des océans protégés d’ici 2030 pour enrayer la perte du vivant.'
+      },
+      {
+        annee: 2023,
+        titre: 'Le traité de la haute mer',
+        picto: 'hautemer',
+        lieu: 'Nations unies',
+        texte: 'Les deux tiers de l’océan n’appartenaient à personne. Un traité permet enfin d’y créer des aires marines protégées.'
       },
       {
         annee: 2036,
@@ -113,11 +155,32 @@ export const SALLES = [
         texte: 'Internet tient dans la poche. Dix ans plus tard, la majorité de l’humanité y a accès.'
       },
       {
+        annee: 2012,
+        titre: 'Raspberry Pi, l’ordinateur à 35 dollars',
+        picto: 'raspberry',
+        lieu: 'Cambridge',
+        texte: 'Un ordinateur complet de la taille d’une carte bancaire, pensé pour apprendre à programmer. Des millions d’élèves s’y mettent.'
+      },
+      {
         annee: 2015,
         titre: 'Let’s Encrypt : le chiffrement pour tous',
         picto: 'chiffrement',
         lieu: 'San Francisco',
         texte: 'Des certificats HTTPS gratuits et automatiques : en quelques années, la majorité du web devient chiffrée.'
+      },
+      {
+        annee: 2016,
+        titre: 'Un web public accessible à tous',
+        picto: 'accessibilite',
+        lieu: 'Union européenne',
+        texte: 'Une directive européenne impose que les sites et applications des services publics soient utilisables par les personnes handicapées.'
+      },
+      {
+        annee: 2018,
+        titre: 'Le RGPD protège nos données',
+        picto: 'rgpd',
+        lieu: 'Union européenne',
+        texte: 'Le règlement général sur la protection des données donne à chacun le droit de savoir, corriger et effacer ce que l’on sait de lui.'
       },
       {
         annee: 2034,
@@ -151,11 +214,32 @@ export const SALLES = [
         texte: 'Un rover d’une tonne descend suspendu à une grue volante. Il roule encore des années plus tard.'
       },
       {
+        annee: 2014,
+        titre: 'Philae se pose sur une comète',
+        picto: 'philae',
+        lieu: 'Comète 67P',
+        texte: 'Après dix ans de voyage à bord de Rosetta, un petit robot européen se pose sur un noyau de comète, une première dans l’histoire.'
+      },
+      {
         annee: 2015,
         titre: 'Les ondes gravitationnelles',
         picto: 'ondes',
         lieu: 'LIGO, États-Unis',
         texte: 'La fusion de deux trous noirs fait vibrer l’espace-temps, et nous l’entendons enfin, un siècle après la prédiction d’Einstein.'
+      },
+      {
+        annee: 2015,
+        titre: 'La fusée qui revient se poser',
+        picto: 'reutilisable',
+        lieu: 'Cap Canaveral',
+        texte: 'Le premier étage d’une fusée orbitale revient se poser debout après son vol. Les lanceurs réutilisables font baisser le prix de l’espace.'
+      },
+      {
+        annee: 2019,
+        titre: 'La première image d’un trou noir',
+        picto: 'trounoir',
+        lieu: 'Event Horizon Telescope',
+        texte: 'Huit radiotélescopes reliés à travers le monde photographient l’ombre du trou noir géant de la galaxie M87.'
       },
       {
         annee: 2022,

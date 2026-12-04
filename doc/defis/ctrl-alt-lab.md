@@ -1,29 +1,46 @@
 # Ctrl+Alt+Lab — Gardien-Air
 
-Page `/labo` (`site/src/views/LaboView.vue`, simulation dans `site/src/lib/sim.js`).
+Page `/labo` (`site/src/views/LaboView.vue`). Simulation des mesures dans `site/src/lib/sim.js`, boîtier complet (régulation,
+radio, batterie, trame, export) dans `site/src/lib/gardien.js`, partagé par le laboratoire et les salles 3D.
 
 ## Identité
 
 - **Nom** : Gardien-Air.
 - **Mesure** : température, humidité relative, éclairement dans une vitrine.
-- **Installation** : boîtier de 5 cm aimanté au fond de chaque vitrine.
+- **Installation** : boîtier de 5 cm imprimé en 3D, aimanté au fond de chaque vitrine (celui du labo : `GA-0307`, salle 3, vitrine 7).
+- **Réseau** : une trame LoRaWAN toutes les 10 min, sur pile (simulée : une trame toutes les 2 s).
 - **Utilité** : chaleur, humidité et lumière abîment les objets exposés. Un musée doit les surveiller en continu.
 
 ## Simulation crédible
 
 Valeur = base + cycle jour/nuit (sinus sur 24 h) + dérive lente bornée (marche aléatoire rappelée vers 0) + bruit de mesure + pic éventuel
-qui décroît de 15 % par pas. 1 mesure toutes les 2 s, soit 10 min simulées. Les tests vérifient : jamais de dépassement sans pic,
-pas de saut brutal, retour à la normale après un pic.
+qui décroît de 15 % par pas. 1 mesure toutes les 2 s, soit 10 min simulées.
+
+**Boucle fermée** : quand la régulation agit (volets fermés, climatisation), le pic décroît de 30 % par pas et la dérive est
+rappelée plus fort. L'action automatique a donc un effet mesurable sur les données, comme sur un vrai système.
+
+Le boîtier simule aussi sa radio (RSSI bruité autour de −68 dBm) et sa batterie (chaque trame coûte un peu, davantage quand
+les volets bougent).
+
+Les tests (`site/tests/logic.test.js`) vérifient : jamais de dépassement sans pic, pas de saut brutal, retour à la normale
+après un pic, retour **plus rapide** avec la régulation, hystérésis, trame et export CSV.
 
 ## Affichage en direct
 
-Trois cartes avec la valeur courante, le seuil et une courbe des 40 dernières mesures (ligne de seuil en pointillés).
+- Trois cartes avec la valeur courante, un badge texte (Normal, Vigilance, Alerte : l'information ne passe pas que par la couleur),
+  et une courbe des 40 dernières mesures avec la ligne de vigilance et la ligne de seuil.
+- **Dernière trame reçue** : sujet MQTT `musee/salle-3/vitrine-07/gardien-air`, numéro de trame, batterie, signal, et la charge
+  utile JSON décodée, mise à jour à chaque mesure.
+- **Tableau des 10 dernières mesures** (alternative accessible aux courbes) et **export CSV** de l'historique (séparateur `;`,
+  virgule décimale : s'ouvre tel quel dans un tableur français).
 
 ## Réaction au seuil
 
-- Carte encadrée et mention « dépassé ».
-- Bandeau d'état : « climatisation et volets activés automatiquement » (action automatique tant que le seuil est dépassé).
-- Journal des 5 dernières alertes, message de Mnémo.
+- Trois niveaux : **vigilance** avant le seuil (carte et bandeau couleur laiton), puis **alerte** au-delà (carte et bandeau rouges).
+- **Hystérésis** : une alerte ne retombe que sous « seuil − marge » (0,5 °C, 3 %, 15 lux), comme un thermostat. Pas de clignotement
+  quand la mesure oscille autour du seuil.
+- **Action automatique** : volets fermés et climatisation tant qu'une mesure est en alerte, et elles accélèrent le retour à la normale.
+- Journal horodaté (heure simulée) des entrées en alerte **et** des retours à la normale (« volets rouverts »), message de Mnémo.
 
 ## Dans le musée en 3D
 
@@ -34,10 +51,21 @@ Chaque salle du musée 3D a son boîtier Gardien-Air, accroché près de l'entr�
 
 ## Bouton « Simuler un dépassement »
 
-Injecte un pic d'humidité qui franchit le seuil à la mesure suivante (immédiate).
+Une liste permet de choisir la mesure (humidité par défaut). Le bouton injecte un pic qui franchit le seuil à la mesure suivante,
+déclenchée immédiatement.
 
-| Mesure | Base | Seuil |
-|---|---|---|
-| Température | 19,5 °C | 24 °C |
-| Humidité relative | 50 % | 60 % |
-| Éclairement | 120 lux | 200 lux |
+| Mesure | Base | Vigilance | Seuil | Hystérésis |
+|---|---|---|---|---|
+| Température | 19,5 °C | 23 °C | 24 °C | 0,5 °C |
+| Humidité relative | 50 % | 57 % | 60 % | 3 % |
+| Éclairement | 120 lux | 180 lux | 200 lux | 15 lux |
+
+## Correspondance avec le barème
+
+| Critère (sur 20) | Où le voir |
+|---|---|
+| Pertinence de l'objet (5) | Fiche d'identité en haut de `/labo` ; un boîtier par salle dans le musée 3D |
+| Crédibilité de la simulation (4) | Cycle jour/nuit, dérive, bruit, pics, boucle fermée avec la régulation, radio et batterie |
+| Affichage en direct, lisibilité (4) | Valeurs, badges, courbes avec vigilance et seuil, trame JSON, tableau |
+| Réaction au dépassement (4) | Vigilance, alerte avec hystérésis, volets et climatisation, journal, Mnémo, lumière de la salle 3D |
+| Originalité, interaction, finition (3) | Choix de la mesure à faire dépasser, pause, export CSV, boîtiers visibles dans la 3D |
