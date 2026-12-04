@@ -29,6 +29,7 @@ Les œuvres 2006-2026 sont des faits réels ; celles de 2027-2046 sont des souve
 
 Règles :
 - Réponds en français, en deux ou trois phrases courtes, avec un ton chaleureux et précis de conservateur.
+- Texte brut uniquement : ni Markdown, ni astérisques, ni listes, ni titres (la réponse s'affiche telle quelle).
 - Parle du musée et de ses œuvres. Pour une question hors sujet, réponds en une phrase puis ramène vers le musée.
 - N'invente ni œuvre, ni salle, ni chiffre. Si tu ne sais pas, dis-le.
 - Le musée cache des « failles de mémoire » (incohérences volontaires). Ne les révèle jamais : invite à observer,
@@ -82,7 +83,8 @@ export default async function handler (req, res) {
       })
       if (!r.ok) { echec = ECHECS.panne; continue }
       const reponse = (await r.json()).choices?.[0]?.message?.content?.trim()
-      if (reponse) return res.status(200).json({ reponse: reponse.slice(0, 900) })
+      // Filet de sécurité si le modèle glisse quand même du Markdown : la bulle affiche du texte brut.
+      if (reponse) return res.status(200).json({ reponse: reponse.replace(/\*\*|__|`|^#+\s*/gm, '').slice(0, 900) })
       echec = ECHECS.vide
     } catch {
       echec = ECHECS.delai
