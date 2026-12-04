@@ -55,3 +55,18 @@ test('mnemo : seulement des modèles gratuits, même si un modèle payant est co
   assert.deepEqual(modeles('openai/gpt-5'), ['google/gemma-4-31b-it:free', 'openrouter/free'])
   assert.ok(modeles().every(gratuit))
 })
+
+test('mnemo : un modèle muet ou en panne passe la main au routeur gratuit', async () => {
+  process.env.OPENROUTER_API_KEY = 'cle-de-test'
+  const essais = []
+  globalThis.fetch = async (url, options) => {
+    const { model, reasoning } = JSON.parse(options.body)
+    essais.push(model)
+    assert.deepEqual(reasoning, { enabled: false })
+    const content = model === 'openrouter/free' ? 'Me voici.' : ''
+    return { ok: true, json: async () => ({ choices: [{ message: { content } }] }) }
+  }
+  const res = await appeler({ question: 'Bonjour' }, { ip: '4.4.4.4' })
+  assert.equal(res.corps.reponse, 'Me voici.')
+  assert.deepEqual(essais, ['google/gemma-4-31b-it:free', 'openrouter/free'])
+})
