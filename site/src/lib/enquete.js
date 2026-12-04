@@ -36,3 +36,21 @@ export function examiner (id, trouvees, contexte = 'site') {
   if (!(id in ANOMALIES) || (SEULEMENT_3D.has(id) && contexte !== '3d')) return 'rien'
   return trouvees.includes(id) ? 'deja' : 'trouvee'
 }
+
+// Restauration : une faille consignée est réparée là où elle apparaissait. Le visiteur voit l'effet de son enquête.
+const PLAQUES_RESTAUREES = {
+  arn: 'Première injection humaine : 16 mars 2020, Seattle.',
+  mars: 'Photographie de l’atterrissage, crédit : mission Arcadia, 2039.'
+}
+/** Plaque à afficher sous une œuvre : { texte, restauree } ou null. */
+export function plaqueDe (o, trouvees) {
+  if (trouvees.includes(o.id) && PLAQUES_RESTAUREES[o.id]) return { texte: PLAQUES_RESTAUREES[o.id], restauree: true }
+  return o.plaque ? { texte: o.plaque, restauree: false } : null
+}
+
+// Fragments : chaque faille rend un mot. Les huit ensemble forment la leçon du voyage.
+export const FRAGMENTS = {
+  salle0: 'Une', arn: 'mémoire', mars: 'vérifiée', webb: 'est', horloge: 'une', fantome: 'mémoire', lune: 'qui', smartphone: 'dure.'
+}
+/** Phrase en cours : un mot par faille, dans l'ordre ; null tant que la faille n'est pas trouvée. */
+export const phrase = trouvees => Object.keys(INDICES).map(id => (trouvees.includes(id) ? FRAGMENTS[id] : null))

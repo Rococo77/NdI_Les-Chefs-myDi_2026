@@ -237,6 +237,7 @@ export function creerMusee (canvas, etapes, { calme = false, logiciel = false, s
   const tournants = []
   // Plaques instables (faille de mémoire) : elles changent quand elles quittent le champ de vision.
   const instables = []
+  const plaques = new Map()
   const champ = new Frustum()
   const matrice = new Matrix4()
   const centre = new Vector3()
@@ -441,6 +442,7 @@ export function creerMusee (canvas, etapes, { calme = false, logiciel = false, s
       const variantes = PLAQUES_INSTABLES[o.id]
       const plaque = plan(groupe, new PlaneGeometry(1.3, 0.38), new MeshBasicMaterial({ map: textePlaque(variantes?.[0] ?? PLAQUES_3D[o.id] ?? String(o.annee), o.titre, o.futur) }), 0, 0.88, 0.02)
       if (variantes) instables.push({ plaque, o, variantes, k: 0, vue: false })
+      plaques.set(o.id, { plaque, o })
       accrocher(groupe, place)
       cliquable(toileM, e.i); cliquable(cadre, e.i); cliquable(plaque, e.i)
       medaillons.set(o.id, { o, face, tranche: passe, phase: k * 1.3, opacite: 1, cible: 1, eclat: 0 })
@@ -680,6 +682,19 @@ ${shader.vertexShader}`.replace('#include <begin_vertex>',
       if (!(nom in touches)) return
       touches[nom] = actif ? 1 : 0
       if (actif) reveiller()
+    },
+    /** Failles consignées : leur plaque 3D reprend la bonne date et ne bouge plus. */
+    reparer (trouvees) {
+      for (const id of trouvees) {
+        const p = plaques.get(id)
+        if (!p || !(id in PLAQUES_3D || id in PLAQUES_INSTABLES) || p.restauree) continue
+        const i = instables.findIndex(x => x.plaque === p.plaque)
+        if (i >= 0) instables.splice(i, 1)
+        p.plaque.material.map.dispose()
+        p.plaque.material.map = textePlaque(String(p.o.annee), p.o.titre, p.o.futur)
+        p.restauree = true
+      }
+      reveiller(false)
     },
     /** Gardien-Air de la salle r : { alerte, lignes } (3 lignes de mesures). */
     capteur (r, etat) {

@@ -29,6 +29,14 @@ du futur s'effacent**. Les incohérences sont des « bugs de mémoire » : la r�
 - **Indices progressifs** : sur l'accueil, « Demander un indice à Mnémo » donne un indice pour la prochaine faille non trouvée,
   de la plus simple à la plus cachée. L'indice dit où regarder (« Salle Espace : un crédit photo semble venir d'une autre
   époque »), jamais ce qui cloche. Le nombre d'indices demandés reste affiché, pour qui veut jouer sans aide.
+- **Restauration** : une faille consignée se répare là où elle apparaissait, avec une pastille « restaurée ».
+  La plaque ARN reprend la vraie date (16 mars 2020, Seattle), le crédit de la photo martienne redevient
+  plausible, le 18e segment du miroir de Webb réapparaît en bleu mémoire, l'horloge du pied de page cesse de reculer,
+  le plan compte 5 salles et la salle 0 s'ouvre, les plaques 3D reprennent leur date et ne bougent plus, et la collection
+  compte enfin 33 œuvres. Le visiteur voit l'effet de son enquête sur le musée lui-même.
+- **Fragments** : chaque faille rend un mot. Les huit, dans l'ordre, forment la leçon du voyage :
+  « Une mémoire vérifiée est une mémoire qui dure. » Les mots manquants restent en pointillés dans le carnet ;
+  la phrase complète ouvre un court épilogue.
 - Les failles n° 6 et 7 ne sont validées que depuis la 3D. Logique dans `site/src/lib/enquete.js`, couverte par les tests.
 
 - Les incohérences sont dans le contenu, pas dans des pop-ups : il faut lire les cartels et les plaques.

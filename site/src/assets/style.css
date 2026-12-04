@@ -507,6 +507,11 @@ input[type="text"], input[type="search"], select, textarea { border: 0; border-r
 .enquete { margin: 2rem 0 4rem; padding: 2.5rem; border-radius: 2.5rem; background: var(--argile); box-shadow: var(--bombe); }
 .enquete .chiffre { font-family: var(--serif); font-size: 2.4rem; color: var(--memoire); }
 .indice { margin: 1rem 0; }
+.restaure { display: inline-block; margin-left: .5rem; padding: 0 .55rem; border-radius: 999px; font-size: .75rem; font-family: var(--sans, inherit); color: var(--memoire); box-shadow: var(--creux); vertical-align: middle; }
+.fragments { display: flex; flex-wrap: wrap; gap: .4rem .6rem; margin: 1.25rem 0; font-family: var(--serif); font-size: 1.5rem; }
+.fragments span { color: var(--memoire); }
+.fragments .manque { color: var(--encre-douce); opacity: .5; }
+.epilogue { margin-top: 1.25rem; padding: 1.25rem 1.5rem; border-radius: 1.5rem; box-shadow: var(--creux); }
 .indice-texte { margin: .6rem 0 0; font-style: italic; }
 .indice .discret { margin: .25rem 0 0; font-size: .85rem; color: var(--encre-douce); }
 .failles { margin: 1rem 0 0; padding-left: 1.4rem; }

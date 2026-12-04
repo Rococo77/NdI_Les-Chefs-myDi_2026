@@ -5,7 +5,7 @@ import { placesAffichees, placesCorrigees, doublons } from '../src/lib/detective
 import { empreinte } from '../src/lib/hash.js'
 import { RESERVATIONS, CAPACITE } from '../src/data/visite.js'
 import { ENIGMES } from '../src/data/escape.js'
-import { ANOMALIES, INDICES, PLAQUES_3D, examiner, prochainIndice } from '../src/lib/enquete.js'
+import { ANOMALIES, FRAGMENTS, INDICES, PLAQUES_3D, examiner, phrase, plaqueDe, prochainIndice } from '../src/lib/enquete.js'
 
 // Générateur déterministe pour des tests reproductibles.
 function lcg (seed = 42) {
@@ -86,4 +86,13 @@ test('enquête : seules les vraies failles comptent, la faille 3D seulement en 3
   assert.equal(prochainIndice([]), 'salle0')
   assert.equal(prochainIndice(['salle0', 'arn']), 'mars')
   assert.equal(prochainIndice(Object.keys(ANOMALIES)), null)
+  // Restauration : la plaque fausse est corrigée une fois la faille consignée, les autres ne bougent pas.
+  const arn = OEUVRES.find(o => o.id === 'arn')
+  assert.match(plaqueDe(arn, []).texte, /2031/)
+  assert.deepEqual([/2020/.test(plaqueDe(arn, ['arn']).texte), plaqueDe(arn, ['arn']).restauree], [true, true])
+  assert.equal(plaqueDe(OEUVRES.find(o => o.id === 'crispr'), ['arn']), null)
+  // Fragments : un mot par faille, la phrase complète quand tout est trouvé.
+  assert.deepEqual(Object.keys(FRAGMENTS).sort(), Object.keys(ANOMALIES).sort())
+  assert.deepEqual(phrase(['arn']), [null, 'mémoire', null, null, null, null, null, null])
+  assert.equal(phrase(Object.keys(ANOMALIES)).join(' '), 'Une mémoire vérifiée est une mémoire qui dure.')
 })
