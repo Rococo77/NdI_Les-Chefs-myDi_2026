@@ -132,6 +132,19 @@ pre { background: var(--mur); border: 1px solid var(--filet); border-radius: var
 .spark line { stroke: var(--alerte); stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
 .status { margin: 0; padding: .55rem .85rem; border-radius: var(--r); border: 1px solid var(--filet); }
 .status.alerte { border-color: var(--alerte); color: var(--alerte); font-weight: 600; }
+.status.vigilance { border-color: var(--laiton); color: var(--laiton); font-weight: 600; }
+.gauge.vigilance { border-color: var(--laiton); box-shadow: inset 4px 0 0 var(--laiton); }
+.spark line.vigilance { stroke: var(--laiton); stroke-dasharray: 2 4; }
+.niveau-badge { display: inline-block; margin-left: .4rem; padding: .05rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 600; vertical-align: middle; border: 1px solid currentColor; color: var(--succes); }
+.niveau-badge.vigilance { color: var(--laiton); }
+.niveau-badge.alerte { color: var(--sur-accent); background: var(--alerte); border-color: var(--alerte); }
+.choix-pic { width: auto; flex: 0 1 14rem; }
+.labo-bas { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); margin-top: 1rem; }
+.labo-bas pre { margin: 0; border-radius: 1rem; }
+.journal { margin: 0; padding-left: 1.2rem; }
+.journal li { margin: .3rem 0; }
+.historique { margin-top: 1rem; }
+.historique td.warn { color: var(--alerte); }
 .fiche-objet { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.25rem; margin: 0; }
 .fiche-objet dt { font-weight: 600; }
 .fiche-objet dd { margin: 0; max-width: var(--mesure); }
@@ -233,6 +246,10 @@ input[type="text"], input[type="search"], select, textarea { border: 0; border-r
 /* Panneaux de travail (labo, visite, escape) : plaques bombées */
 .panneau, .mascotte-bulle { background: var(--argile); border: 0; border-radius: 1.75rem; box-shadow: var(--bombe); }
 .panneau { padding: 1.75rem 2rem; }
+.gauge.alerte { box-shadow: inset 0 0 0 2px var(--alerte), var(--bombe); }
+.gauge.vigilance { box-shadow: inset 0 0 0 2px var(--laiton), var(--bombe); }
+.status.alerte { box-shadow: inset 0 0 0 2px var(--alerte), var(--creux); }
+.status.vigilance { box-shadow: inset 0 0 0 2px var(--laiton), var(--creux); }
 .mascotte-btn { border: 0; background: var(--or); color: #3b2c05; box-shadow: var(--bombe); }
 .mascotte-btn:hover { background: var(--or); color: #3b2c05; }
 

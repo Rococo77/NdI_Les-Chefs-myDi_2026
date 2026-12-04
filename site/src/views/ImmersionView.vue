@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import { SALLES, OEUVRES } from '../data/salles.js'
 import { useCarnet } from '../composables/useCarnet.js'
 import { signaler } from '../composables/useMascotte.js'
@@ -7,7 +7,8 @@ import { horsRaccourci } from '../composables/useRaccourcis.js'
 import TexteDecode from '../components/TexteDecode.vue'
 import SignalAnomalie from '../components/SignalAnomalie.vue'
 import { useStoredGlobal } from '../composables/useStored.js'
-import { MESURES, etatInitial, pas, declencherPic, depasse } from '../lib/sim.js'
+import { MESURES } from '../lib/sim.js'
+import { PAS_H, nouveauGardien, mesurer as mesurer1, forcerPic } from '../lib/gardien.js'
 import { creerMusee, renduLogiciel, webglDisponible } from '../lib/musee3d.js'
 
 // Visite en 3D (three.js). La scène est décorative (aria-hidden) : tout le contenu est dans le cartel
@@ -39,44 +40,38 @@ async function raviver (o) {
   document.getElementById(`texte3d-${o.id}`)?.focus({ preventScroll: true })
 }
 
-// Gardien-Air dans chaque salle : mêmes lois que le laboratoire, décalées d'une salle à l'autre.
-// 1 pas = 2 s réelles = 10 min simulées. Pause possible (RGAA 13.8).
+// Gardien-Air dans chaque salle : même boîtier que le laboratoire, décalé d'une salle à l'autre.
+// 1 trame = 2 s réelles = 10 min simulées. Pause possible (RGAA 13.8).
 const PAS_MS = 2000
 let heure = new Date().getHours() + new Date().getMinutes() / 60
-const capteurs = reactive(SALLES.map(() => ({
-  etats: Object.fromEntries(Object.keys(MESURES).map(k => [k, etatInitial()])),
-  valeurs: Object.fromEntries(Object.entries(MESURES).map(([k, cfg]) => [k, cfg.base])),
-  alerte: null
-})))
+const capteurs = shallowRef(SALLES.map((s, r) => nouveauGardien({ id: `GA-0${r + 1}00`, emplacement: s.nom, decalage: r * 1.7 })))
 const capteursEnPause = ref(false)
 const fmt = (k, v) => `${v.toLocaleString('fr-FR', { minimumFractionDigits: MESURES[k].decimales, maximumFractionDigits: MESURES[k].decimales })} ${MESURES[k].unite}`
+function afficher () {
+  capteurs.value.forEach((g, r) => musee?.capteur(r, { alerte: g.regulation, lignes: Object.keys(MESURES).map(k => fmt(k, g.mesures[k].valeur)) }))
+}
 function mesurer () {
   if (document.hidden) return // onglet caché : rien à afficher, on économise
-  heure += 1 / 6
-  capteurs.forEach((c, r) => {
-    let alerte = null
-    for (const [k, cfg] of Object.entries(MESURES)) {
-      const res = pas(cfg, c.etats[k], heure + r * 1.7)
-      c.etats[k] = res.etat
-      c.valeurs[k] = res.valeur
-      if (!alerte && depasse(cfg, res.valeur)) alerte = k
+  heure += PAS_H
+  capteurs.value = capteurs.value.map((g, r) => {
+    const { gardien, alertes } = mesurer1(g, heure)
+    const k = alertes[0]
+    if (k && !g.regulation) {
+      signaler('alerte', `Gardien-Air, ${SALLES[r].nom} : ${MESURES[k].label.toLowerCase()} à ${fmt(k, gardien.mesures[k].valeur)} (seuil ${fmt(k, MESURES[k].seuil)}). Volets fermés, climatisation activée.`, 1)
     }
-    if (alerte && !c.alerte) {
-      signaler('alerte', `Gardien-Air, ${SALLES[r].nom} : ${MESURES[alerte].label.toLowerCase()} à ${fmt(alerte, c.valeurs[alerte])} (seuil ${fmt(alerte, MESURES[alerte].seuil)}). Volets fermés, climatisation activée.`, 1)
-    }
-    c.alerte = alerte
-    musee?.capteur(r, { alerte: !!alerte, lignes: Object.keys(MESURES).map(k => fmt(k, c.valeurs[k])) })
+    return gardien
   })
+  afficher()
 }
 let minuteur
 const lancerCapteurs = () => { clearInterval(minuteur); if (!capteursEnPause.value) minuteur = setInterval(mesurer, PAS_MS) }
 function basculerCapteurs () { capteursEnPause.value = !capteursEnPause.value; lancerCapteurs() }
 function simulerDepassement (salle) {
-  const c = capteurs[SALLES.indexOf(salle)]
-  c.etats.humidite = declencherPic(MESURES.humidite, c.etats.humidite)
+  const r = SALLES.indexOf(salle)
+  capteurs.value = capteurs.value.map((g, i) => (i === r ? forcerPic(g, 'humidite') : g))
   mesurer()
 }
-const capteurSalle = computed(() => etape.value.salle && capteurs[SALLES.indexOf(etape.value.salle)])
+const capteurSalle = computed(() => etape.value.salle && capteurs.value[SALLES.indexOf(etape.value.salle)])
 
 // Vitrine des Nuitudiants : la réussite que le visiteur imagine pour 2046, exposée dans l'atrium.
 const contribution = useStoredGlobal('atrium.contribution', '')
@@ -107,7 +102,7 @@ onMounted(() => {
   })
   musee.memoire(lisible)
   musee.contribution(contribution.value)
-  mesurer()
+  afficher()
   musee.viser(pos.value)
 })
 watch(pos, i => musee?.viser(i))
@@ -170,11 +165,11 @@ const titreEtape = e => (e.type === 'atrium' ? 'Atrium' : e.type === 'porte' ? `
           <button type="button" class="raviver" @click="raviver(etape.oeuvre)">Raviver ce souvenir</button>
         </div>
       </template>
-      <details v-if="capteurSalle" class="gardien" :class="{ alerte: capteurSalle.alerte }">
+      <details v-if="capteurSalle" class="gardien" :class="{ alerte: capteurSalle.regulation }">
         <summary>
           <strong>Gardien-Air</strong>
-          {{ fmt('temperature', capteurSalle.valeurs.temperature) }}, {{ fmt('humidite', capteurSalle.valeurs.humidite) }}, {{ fmt('lumiere', capteurSalle.valeurs.lumiere) }}
-          <span v-if="capteurSalle.alerte" class="alerte-texte">: seuil dépassé, volets fermés, climatisation activée</span>
+          {{ fmt('temperature', capteurSalle.mesures.temperature.valeur) }}, {{ fmt('humidite', capteurSalle.mesures.humidite.valeur) }}, {{ fmt('lumiere', capteurSalle.mesures.lumiere.valeur) }}
+          <span v-if="capteurSalle.regulation" class="alerte-texte">: seuil dépassé, volets fermés, climatisation activée</span>
         </summary>
         <div class="gardien-actions">
           <button type="button" class="secondary" @click="simulerDepassement(etape.salle)">Simuler un dépassement</button>
