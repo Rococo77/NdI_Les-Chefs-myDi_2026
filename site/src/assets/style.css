@@ -276,7 +276,8 @@ input[type="text"], input[type="search"], select, textarea { border: 0; border-r
   .f2 { animation-delay: -2.3s; }
   .f3 { animation-delay: -4.6s; }
   @keyframes tourne { to { transform: rotate(1turn); } }
-  @keyframes respire { 50% { transform: scale(1.06); box-shadow: 0 0 70px rgb(76 157 176 / .7), inset -8px -10px 20px rgb(0 0 0 / .35), inset 6px 6px 14px rgb(255 255 255 / .5); } }
+  /* Performance : seules transform et opacity sont animées (composées par le GPU, sans repeindre). */
+  @keyframes respire { 50% { transform: scale(1.06); } }
   @keyframes flotte { 50% { transform: translateY(-12px) rotate(4deg); } }
 }
 
@@ -363,8 +364,8 @@ input[type="text"], input[type="search"], select, textarea { border: 0; border-r
   .brouillard span:nth-child(3) { animation-delay: -2.4s; }
   .oeuvre.efface .medaillon > * { animation: vacille 4s ease-in-out infinite; }
   @keyframes brume { 50% { opacity: .45; } }
-  @keyframes vacille { 50% { opacity: .18; filter: blur(3px); } }
-  .oeuvre .medaillon > * { transition: opacity 1.2s ease, filter 1.2s ease; }
+  @keyframes vacille { 50% { opacity: .18; } }
+  .oeuvre .medaillon > * { transition: opacity 1.2s ease; }
 }
 
 /* Collection : lignes avec médaillons */
@@ -427,35 +428,36 @@ input[type="text"], input[type="search"], select, textarea { border: 0; border-r
 /* Visite en 3D : atrium et salles, cartel et commandes sous la scène */
 .immersion { position: relative; margin: -1rem calc(50% - 50vw) 0; padding: 0 1.25rem 2rem; }
 .vue3d {
-  position: relative; height: min(54svh, 40rem); overflow: hidden; border-radius: 0 0 3rem 3rem;
+  position: relative; height: min(58svh, 42rem); overflow: hidden; border-radius: 0 0 3rem 3rem;
   background: radial-gradient(ellipse at 50% 30%, #1f2a26, #0b100e 75%); box-shadow: inset 0 -30px 60px rgb(0 0 0 / .5);
 }
 .vue3d canvas { display: block; width: 100%; height: 100%; cursor: pointer; touch-action: pan-y; }
 .vue3d::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(5 9 8 / .6) 100%); }
 .sans3d { position: absolute; inset: 0; display: grid; place-items: center; padding: 2rem; margin: 0; max-width: none; text-align: center; color: #e8f3f1; }
 .hud {
-  position: relative; z-index: 2; width: min(40rem, 100%); margin: -2.5rem auto 0; padding: 1.5rem 1.75rem;
-  border-radius: 1.75rem; background: var(--argile); box-shadow: var(--bombe); min-height: 11rem;
+  position: relative; z-index: 2; width: min(44rem, 100%); margin: 1rem auto 0; padding: 1.1rem 1.5rem;
+  border-radius: 1.5rem; background: var(--argile); box-shadow: var(--bombe);
 }
-.hud h2 { margin: 0 0 .5rem; font-size: 1.45rem; }
+.hud h2 { margin: 0 0 .35rem; font-size: 1.35rem; }
 .hud p { margin: 0 0 .5rem; }
 .hud .numero { font-size: .85rem; color: var(--encre-douce); margin: 0; }
 .hud .annee { font-family: var(--serif); font-size: 1.6rem; color: var(--laiton); }
 .hud.futur .annee { color: var(--memoire); }
 .hud .lieu { color: var(--encre-douce); font-size: .9rem; }
-.commandes { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; align-items: center; margin: 1.5rem auto .5rem; }
+.commandes {
+  position: absolute; z-index: 3; left: 50%; bottom: 1.1rem; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2rem);
+  display: flex; gap: .6rem; align-items: center; padding: .45rem; border-radius: 999px;
+  background: color-mix(in srgb, var(--argile) 90%, transparent); box-shadow: 0 8px 24px rgb(0 0 0 / .35);
+}
 .commandes .aller { margin: 0; }
 .commandes select { width: auto; max-width: 18rem; }
 .aide3d { text-align: center; color: var(--encre-douce); font-size: .9rem; margin: .5rem auto; }
 @media (max-width: 40rem) {
-  .immersion { display: flex; flex-direction: column; }
-  .vue3d { height: 42svh; }
-  .commandes { order: 1; margin: 1rem auto; flex-wrap: nowrap; gap: .5rem; width: 100%; }
+  .vue3d { height: 48svh; }
+  .commandes { bottom: .75rem; gap: .4rem; width: calc(100% - 1.5rem); }
   .commandes .aller { flex: 1; min-width: 0; }
   .commandes select { width: 100%; max-width: none; }
   .commandes button { padding-inline: .9rem; }
-  .hud { order: 2; margin-top: 0; }
-  .aide3d { order: 3; }
 }
 
 /* Écrans moyens et petits */
@@ -497,8 +499,9 @@ input[type="text"], input[type="search"], select, textarea { border: 0; border-r
 .horloge .signal { margin: 0; }
 
 /* Gardien-Air et vitrine des Nuitudiants dans la visite 3D */
-.gardien { margin-top: 1rem; padding: .85rem 1rem; border-radius: 1.1rem; background: var(--mur); box-shadow: var(--creux); font-size: .92rem; }
-.gardien p { margin: 0 0 .4rem; }
+.gardien { margin-top: .75rem; padding: .55rem .9rem; border-radius: 1.1rem; background: var(--mur); box-shadow: var(--creux); font-size: .92rem; }
+.gardien summary { cursor: pointer; }
+.gardien[open] summary { margin-bottom: .5rem; }
 .gardien.alerte { box-shadow: inset 0 0 0 2px var(--alerte), var(--creux); }
 .alerte-texte { color: var(--alerte); font-weight: 600; }
 .gardien-actions { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }

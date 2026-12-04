@@ -8,7 +8,7 @@ import TexteDecode from '../components/TexteDecode.vue'
 import SignalAnomalie from '../components/SignalAnomalie.vue'
 import { useStoredGlobal } from '../composables/useStored.js'
 import { MESURES, etatInitial, pas, declencherPic, depasse } from '../lib/sim.js'
-import { creerMusee, webglDisponible } from '../lib/musee3d.js'
+import { creerMusee, renduLogiciel, webglDisponible } from '../lib/musee3d.js'
 
 // Visite en 3D (three.js). La scène est décorative (aria-hidden) : tout le contenu est dans le cartel
 // et les commandes, utilisables au clavier et lus par les lecteurs d'écran.
@@ -21,6 +21,7 @@ const pos = ref(0)
 const etape = computed(() => etapes[pos.value])
 const toile = ref(null)
 const sans3d = !webglDisponible()
+const logiciel = !sans3d && renduLogiciel()
 let musee
 
 const carnet = useCarnet()
@@ -50,6 +51,7 @@ const capteurs = reactive(SALLES.map(() => ({
 const capteursEnPause = ref(false)
 const fmt = (k, v) => `${v.toLocaleString('fr-FR', { minimumFractionDigits: MESURES[k].decimales, maximumFractionDigits: MESURES[k].decimales })} ${MESURES[k].unite}`
 function mesurer () {
+  if (document.hidden) return // onglet caché : rien à afficher, on économise
   heure += 1 / 6
   capteurs.forEach((c, r) => {
     let alerte = null
@@ -100,6 +102,7 @@ onMounted(() => {
   if (sans3d) return
   musee = creerMusee(toile.value, etapes, {
     calme: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    logiciel,
     surClic: i => { pos.value = i }
   })
   musee.memoire(lisible)
@@ -119,6 +122,19 @@ const titreEtape = e => (e.type === 'atrium' ? 'Atrium' : e.type === 'porte' ? `
     <div class="vue3d">
       <canvas v-if="!sans3d" ref="toile" aria-hidden="true" />
       <p v-else class="sans3d">Ton navigateur n’affiche pas la 3D (WebGL). Le cartel ci-dessous et les commandes permettent quand même toute la visite.</p>
+      <nav class="commandes" aria-label="Se déplacer dans le musée">
+        <button type="button" class="secondary" :disabled="pos === 0" @click="aller(-1)">Reculer</button>
+        <label class="aller">
+          <span class="visually-hidden">Aller à</span>
+          <select v-model.number="pos">
+            <option :value="0">Atrium</option>
+            <optgroup v-for="s in SALLES" :key="s.id" :label="s.nom">
+              <option v-for="e in etapes.filter(x => x.salle === s)" :key="e.i" :value="e.i">{{ titreEtape(e) }}</option>
+            </optgroup>
+          </select>
+        </label>
+        <button type="button" :disabled="pos === etapes.length - 1" @click="aller(1)">Avancer</button>
+      </nav>
     </div>
 
     <section class="hud" :class="{ futur: etape.oeuvre?.futur }" aria-labelledby="hud-titre">
@@ -154,34 +170,22 @@ const titreEtape = e => (e.type === 'atrium' ? 'Atrium' : e.type === 'porte' ? `
           <button type="button" class="raviver" @click="raviver(etape.oeuvre)">Raviver ce souvenir</button>
         </div>
       </template>
-      <div v-if="capteurSalle" class="gardien" :class="{ alerte: capteurSalle.alerte }">
-        <p>
-          <strong>Gardien-Air de la salle</strong>
+      <details v-if="capteurSalle" class="gardien" :class="{ alerte: capteurSalle.alerte }">
+        <summary>
+          <strong>Gardien-Air</strong>
           {{ fmt('temperature', capteurSalle.valeurs.temperature) }}, {{ fmt('humidite', capteurSalle.valeurs.humidite) }}, {{ fmt('lumiere', capteurSalle.valeurs.lumiere) }}
-        </p>
-        <p v-if="capteurSalle.alerte" class="alerte-texte">Seuil dépassé ({{ MESURES[capteurSalle.alerte].label.toLowerCase() }}) : volets fermés, climatisation activée.</p>
+          <span v-if="capteurSalle.alerte" class="alerte-texte">: seuil dépassé, volets fermés, climatisation activée</span>
+        </summary>
         <div class="gardien-actions">
           <button type="button" class="secondary" @click="simulerDepassement(etape.salle)">Simuler un dépassement</button>
           <button type="button" class="secondary" :aria-pressed="capteursEnPause" @click="basculerCapteurs">{{ capteursEnPause ? 'Reprendre les mesures' : 'Mettre les mesures en pause' }}</button>
           <RouterLink to="/labo">Courbes au laboratoire</RouterLink>
         </div>
-      </div>
+      </details>
     </section>
 
-    <nav class="commandes" aria-label="Se déplacer dans le musée">
-      <button type="button" class="secondary" :disabled="pos === 0" @click="aller(-1)">Reculer</button>
-      <label class="aller">
-        <span class="visually-hidden">Aller à</span>
-        <select v-model.number="pos">
-          <option :value="0">Atrium</option>
-          <optgroup v-for="s in SALLES" :key="s.id" :label="s.nom">
-            <option v-for="e in etapes.filter(x => x.salle === s)" :key="e.i" :value="e.i">{{ titreEtape(e) }}</option>
-          </optgroup>
-        </select>
-      </label>
-      <button type="button" :disabled="pos === etapes.length - 1" @click="aller(1)">Avancer</button>
-    </nav>
     <p class="visually-hidden" aria-live="polite">Étape {{ pos + 1 }} sur {{ etapes.length }} : {{ titreEtape(etape) }}</p>
+    <p v-if="logiciel" class="aide3d">Ton navigateur dessine la 3D sans carte graphique : qualité réduite pour rester fluide. Active « l’accélération graphique » dans ses paramètres pour en profiter pleinement.</p>
     <p class="aide3d">Flèches du clavier ou boutons pour avancer. <RouterLink to="/salles/sante">Préférer la visite classique</RouterLink></p>
   </div>
 </template>

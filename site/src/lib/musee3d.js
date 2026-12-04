@@ -3,7 +3,7 @@
 // Chargé uniquement sur /immersion. Rendu à la demande quand rien ne bouge, pixel ratio plafonné, pause hors écran.
 import {
   ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, CircleGeometry, Color,
-  CylinderGeometry, Float32BufferAttribute, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  CylinderGeometry, Float32BufferAttribute, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshLambertMaterial,
   PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, Raycaster, Scene, SphereGeometry, SpotLight,
   SRGBColorSpace, TorusGeometry, Vector2, Vector3, WebGLRenderer
 } from 'three'
@@ -113,12 +113,16 @@ const halo = () => toile(256, 256, (g, l) => {
   g.fillStyle = r; g.fillRect(0, 0, l, l)
 })
 
-const mat = (couleur, extra = {}) => new MeshStandardMaterial({ color: new Color(couleur), roughness: 0.85, metalness: 0, ...extra })
+// Lambert plutôt que PBR : rendu argile mat, bien moins de calcul par pixel.
+const mat = (couleur, extra = {}) => new MeshLambertMaterial({ color: new Color(couleur), ...extra })
 
 /** Crée la scène dans `canvas`. `etapes` : [{ type: 'porte'|'oeuvre', salle, oeuvre?, i }]. */
-export function creerMusee (canvas, etapes, { calme = false, surClic = () => {} } = {}) {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
+export function creerMusee (canvas, etapes, { calme = false, logiciel = false, surClic = () => {} } = {}) {
+  // Performance : antialiasing seulement sur écran standard, résolution plafonnée puis adaptée à la machine.
+  // Rendu logiciel (sans GPU) : définition réduite, pas d'antialiasing, pas d'ambiance animée.
+  const renderer = new WebGLRenderer({ canvas, antialias: !logiciel && devicePixelRatio < 1.5, powerPreference: 'default' })
+  let ratio = logiciel ? 0.6 : Math.min(devicePixelRatio, 1.25)
+  renderer.setPixelRatio(ratio)
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.outputColorSpace = SRGBColorSpace
 
@@ -128,9 +132,12 @@ export function creerMusee (canvas, etapes, { calme = false, surClic = () => {} 
   const camera = new PerspectiveCamera(62, 1, 0.1, 80)
   camera.rotation.order = 'YXZ'
 
-  scene.add(new HemisphereLight('#fff4de', '#2a2f2c', 0.9))
+  // Trois lumières en tout : ciel, projecteur et lanterne qui suivent le regard.
+  scene.add(new HemisphereLight('#fff4de', '#3a3a34', 1.5))
+  const lanterne = new PointLight('#ffe9c4', 18, 16, 1.3)
+  scene.add(lanterne)
   const projecteur = new SpotLight('#fff1d6', 55, 14, 0.4, 0.6, 1.4)
-  scene.add(projecteur, projecteur.target)
+  if (!logiciel) scene.add(projecteur, projecteur.target)
 
   const boite = (parent, l, h, p, matiere, x, y, z) => {
     const m = new Mesh(new BoxGeometry(l, h, p), matiere)
@@ -147,22 +154,19 @@ export function creerMusee (canvas, etapes, { calme = false, surClic = () => {} 
 
   // Sol commun, atrium : dallage clair, verrière ronde, colonnes, sphère de mémoire sur son socle.
   const etendue = ATRIUM + 2 * PROFONDEUR + 2
-  plan(scene, new PlaneGeometry(etendue, etendue), mat('#3b352d', { roughness: 0.55 }), 0, 0, 0, -Math.PI / 2)
-  plan(scene, new PlaneGeometry(ATRIUM, ATRIUM), mat('#b9b09e', { roughness: 0.35 }), 0, 0.005, 0, -Math.PI / 2)
+  plan(scene, new PlaneGeometry(etendue, etendue), mat('#3b352d'), 0, 0, 0, -Math.PI / 2)
+  plan(scene, new PlaneGeometry(ATRIUM, ATRIUM), mat('#b9b09e'), 0, 0.005, 0, -Math.PI / 2)
   plan(scene, new PlaneGeometry(ATRIUM, ATRIUM), mat('#d8d1c2'), 0, H_ATRIUM, 0, Math.PI / 2)
   plan(scene, new CircleGeometry(3.4, 64), new MeshBasicMaterial({ color: '#fff3d6' }), 0, H_ATRIUM - 0.01, 0, Math.PI / 2)
-  const or = mat('#c9a227', { emissive: new Color('#c9a227'), emissiveIntensity: 0.35, roughness: 0.35, metalness: 0.2 })
+  const or = mat('#c9a227', { emissive: new Color('#c9a227'), emissiveIntensity: 0.35 })
   plan(scene, new TorusGeometry(2.2, 0.05, 12, 96), or, 0, 0.02, 0, -Math.PI / 2)
   for (const x of [-1, 1]) {
     for (const z of [-1, 1]) {
-      plan(scene, new CylinderGeometry(0.32, 0.36, H_ATRIUM, 32), mat('#efe9dc', { roughness: 0.6 }), x * 4.7, H_ATRIUM / 2, z * 4.7)
+      plan(scene, new CylinderGeometry(0.32, 0.36, H_ATRIUM, 32), mat('#efe9dc'), x * 4.7, H_ATRIUM / 2, z * 4.7)
     }
   }
-  plan(scene, new CylinderGeometry(0.55, 0.65, 1, 48), mat('#e6dfd0', { roughness: 0.5 }), 0, 0.5, 0)
-  const sphere = plan(scene, new SphereGeometry(0.42, 48, 32), mat('#7fd3dd', { emissive: new Color('#2f9fb0'), emissiveIntensity: 0.9, roughness: 0.15 }), 0, 1.45, 0)
-  const lumiereAtrium = new PointLight('#ffe9c4', 26, 18, 1.3)
-  lumiereAtrium.position.set(0, H_ATRIUM - 0.6, 0)
-  scene.add(lumiereAtrium)
+  plan(scene, new CylinderGeometry(0.55, 0.65, 1, 48), mat('#e6dfd0'), 0, 0.5, 0)
+  const sphere = plan(scene, new SphereGeometry(0.42, 48, 32), mat('#7fd3dd', { emissive: new Color('#2f9fb0'), emissiveIntensity: 0.9 }), 0, 1.45, 0)
 
   const textureHalo = halo()
   const capteurs = []
@@ -174,11 +178,14 @@ export function creerMusee (canvas, etapes, { calme = false, surClic = () => {} 
   const cliquable = (objet, i) => { objet.userData.etape = i; cliquables.push(objet) }
 
   function panneau (groupe) {
-    const p = new Mesh(new BoxGeometry(1.9, 2.5, 0.08), mat('#f4efe4', { roughness: 0.9 }))
+    const p = new Mesh(new BoxGeometry(1.9, 2.5, 0.08), mat('#f4efe4'))
     p.position.set(0, 2, 0.04)
-    const lumiere = new Mesh(new PlaneGeometry(3.6, 3.6), new MeshBasicMaterial({ map: textureHalo, transparent: true, blending: AdditiveBlending, depthWrite: false, opacity: 0.5 }))
-    lumiere.position.set(0, 2.5, 0.01)
-    groupe.add(lumiere, p)
+    if (!logiciel) {
+      const lumiere = new Mesh(new PlaneGeometry(3.6, 3.6), new MeshBasicMaterial({ map: textureHalo, transparent: true, blending: AdditiveBlending, depthWrite: false, opacity: 0.5 }))
+      lumiere.position.set(0, 2.5, 0.01)
+      groupe.add(lumiere)
+    }
+    groupe.add(p)
     return p
   }
 
@@ -207,7 +214,7 @@ export function creerMusee (canvas, etapes, { calme = false, surClic = () => {} 
     for (const c of [-1, 1]) boite(aile, cote, H_ATRIUM, EP, neutre, c * (PORTE_L / 2 + cote / 2), H_ATRIUM / 2, 0)
     boite(aile, PORTE_L, H_ATRIUM - PORTE_H, EP, neutre, 0, (H_ATRIUM + PORTE_H) / 2, 0)
     const face = EP / 2 + 0.03
-    const lueur = mat(teinte, { emissive: teinte, emissiveIntensity: 1.1, roughness: 0.3 })
+    const lueur = mat(teinte, { emissive: teinte, emissiveIntensity: 1.1 })
     for (const c of [-1, 1]) boite(aile, 0.08, PORTE_H, 0.06, lueur, c * PORTE_L / 2, PORTE_H / 2, face)
     boite(aile, PORTE_L + 0.08, 0.08, 0.06, lueur, 0, PORTE_H, face)
     const yNom = PORTE_H + 0.75
@@ -226,12 +233,10 @@ export function creerMusee (canvas, etapes, { calme = false, surClic = () => {} 
     }
     boite(aile, LARGEUR + 2 * EP, HAUTEUR, EP, murs, 0, HAUTEUR / 2, -PROFONDEUR - EP / 2)
     plan(aile, new PlaneGeometry(LARGEUR, PROFONDEUR), mat('#d8d1c2'), 0, HAUTEUR, zc, Math.PI / 2)
-    plan(aile, new PlaneGeometry(4.2, 4.2), new MeshBasicMaterial({ color: '#fff3d6' }), 0, HAUTEUR - 0.01, zc, Math.PI / 2)
-    plan(aile, new PlaneGeometry(4.4, 6.6), mat(teinte.clone().multiplyScalar(0.42), { roughness: 1 }), 0, 0.01, zc, -Math.PI / 2)
-    boite(aile, 2.4, 0.45, 0.6, mat('#6b5642', { roughness: 0.6 }), 0, 0.225, zc + 0.4)
-    const plafonnier = new PointLight('#ffe9c4', 20, 15, 1.4)
-    plafonnier.position.set(0, HAUTEUR - 0.5, zc)
-    aile.add(plafonnier)
+    const verriere = new MeshBasicMaterial({ color: '#fff3d6' })
+    plan(aile, new PlaneGeometry(4.2, 4.2), verriere, 0, HAUTEUR - 0.01, zc, Math.PI / 2)
+    plan(aile, new PlaneGeometry(4.4, 6.6), mat(teinte.clone().multiplyScalar(0.42)), 0, 0.01, zc, -Math.PI / 2)
+    boite(aile, 2.4, 0.45, 0.6, mat('#6b5642'), 0, 0.225, zc + 0.4)
 
     // Gardien-Air : boîtier mural près de l'entrée, écran et voyant mis à jour en direct.
     const ecran = document.createElement('canvas')
@@ -241,11 +246,11 @@ export function creerMusee (canvas, etapes, { calme = false, surClic = () => {} 
     const boitier = new Group()
     boitier.position.set(-LARGEUR / 2, 0, -1.3)
     boitier.rotation.y = Math.PI / 2
-    boite(boitier, 0.5, 0.62, 0.08, mat('#e6dfd0', { roughness: 0.5 }), 0, 1.6, 0.04)
+    boite(boitier, 0.5, 0.62, 0.08, mat('#e6dfd0'), 0, 1.6, 0.04)
     plan(boitier, new PlaneGeometry(0.42, 0.47), new MeshBasicMaterial({ map: texEcran }), 0, 1.62, 0.085)
     const led = plan(boitier, new SphereGeometry(0.03, 16, 12), mat('#3ddc84', { emissive: new Color('#3ddc84'), emissiveIntensity: 1.4 }), 0.19, 1.86, 0.09)
     aile.add(boitier)
-    capteurs[r] = { ecran, texEcran, led, plafonnier }
+    capteurs[r] = { ecran, texEcran, led, murs, verriere, teinteMurs: murs.color.clone() }
     dessinerCapteur(ecran.getContext('2d'), 256, 288)
 
     if (r === 1) {
@@ -285,8 +290,8 @@ export function creerMusee (canvas, etapes, { calme = false, surClic = () => {} 
       const o = e.oeuvre
       const groupe = new Group()
       const p = panneau(groupe)
-      const faceM = mat('#ffffff', { map: redresser(texteMedaillon(o.illu === 'webb' ? 'webb' : o.picto, o.futur ? '#2f7a8c' : '#7a5c12')), transparent: true, roughness: 0.6 })
-      const tranche = mat('#d9d1c0', { transparent: true, roughness: 0.6 })
+      const faceM = mat('#ffffff', { map: redresser(texteMedaillon(o.illu === 'webb' ? 'webb' : o.picto, o.futur ? '#2f7a8c' : '#7a5c12')), transparent: true })
+      const tranche = mat('#d9d1c0', { transparent: true })
       const disque = new Mesh(new CylinderGeometry(0.72, 0.72, 0.18, 72), [tranche, faceM, tranche])
       disque.rotation.x = Math.PI / 2
       disque.position.set(0, 2.25, 0.2)
@@ -319,8 +324,17 @@ export function creerMusee (canvas, etapes, { calme = false, surClic = () => {} 
   }
   const geoPoussiere = new BufferGeometry()
   geoPoussiere.setAttribute('position', new Float32BufferAttribute(pts, 3))
-  const poussiere = new Points(geoPoussiere, new PointsMaterial({ color: '#cfeef5', size: 0.035, transparent: true, opacity: 0.8, blending: AdditiveBlending, depthWrite: false }))
-  scene.add(poussiere)
+  // La poussière monte dans le shader : aucun calcul ni envoi de données par image côté JavaScript.
+  const temps = { value: 0 }
+  const matPoussiere = new PointsMaterial({ color: '#cfeef5', size: 0.035, transparent: true, opacity: 0.8, blending: AdditiveBlending, depthWrite: false })
+  matPoussiere.onBeforeCompile = shader => {
+    shader.uniforms.uTemps = temps
+    shader.vertexShader = `uniform float uTemps;
+${shader.vertexShader}`.replace('#include <begin_vertex>',
+      `vec3 transformed = vec3(position); transformed.y = mod(position.y + uTemps * 0.12, ${HAUTEUR.toFixed(1)});`)
+  }
+  const poussiere = new Points(geoPoussiere, matPoussiere)
+  if (!logiciel) scene.add(poussiere)
 
   // Caméra : suit un chemin de poses. Quitter une salle repasse par sa porte, entrer dans une autre aussi.
   const depart = { x: 3.6, z: 3.6, cap: Math.PI / 4, tangage: 0.1, vise: new Vector3(0, 1.4, 0), salle: -1 }
@@ -356,9 +370,24 @@ export function creerMusee (canvas, etapes, { calme = false, surClic = () => {} 
   let t0 = performance.now()
   let boucle = 0
   let horsEcran = false
+  let dernierRendu = 0
+  let activite = performance.now()
+  const durees = []
+  // Résolution adaptative : si les images actives dépassent ~25 ms, on baisse la définition.
+  function adapter (duree) {
+    durees.push(duree)
+    if (durees.length < 40) return
+    const moyenne = durees.reduce((a, b) => a + b) / durees.length
+    durees.length = 0
+    if (moyenne > 25 && ratio > 0.6) {
+      ratio = Math.max(0.6, ratio - 0.25)
+      renderer.setPixelRatio(ratio)
+    }
+  }
   function image (t) {
     boucle = 0
-    const dt = Math.min(0.05, (t - t0) / 1000); t0 = t
+    const ecart = t - t0
+    const dt = Math.min(0.1, ecart / 1000); t0 = t
     const k = 1 - Math.exp(-dt * (chemin.length ? 3.6 : 2.4))
     for (const c of ['x', 'z', 'cap', 'tangage']) cam[c] += (vise[c] - cam[c]) * k
     if (chemin.length && Math.hypot(vise.x - cam.x, vise.z - cam.z) < 0.6 && Math.abs(vise.cap - cam.cap) < 0.35) prendre(chemin.shift())
@@ -367,31 +396,35 @@ export function creerMusee (canvas, etapes, { calme = false, surClic = () => {} 
     camera.rotation.x = cam.tangage + 0.03 - souris.y * 0.06
     projecteur.position.set(cam.x, HAUTEUR - 0.2, cam.z)
     projecteur.target.position.lerp(cible, Math.min(1, k * 2))
+    lanterne.position.set(cam.x, HAUTEUR - 0.6, cam.z)
 
+    const ambiance = !calme && !logiciel && t - activite < 20000
     let anime = chemin.length > 0 || ['x', 'z', 'cap', 'tangage'].some(c => Math.abs(vise[c] - cam[c]) > 0.002) || projecteur.target.position.distanceTo(cible) > 0.01
     for (const m of medaillons.values()) {
       m.opacite += (m.cible - m.opacite) * k
-      const vacille = m.cible < 1 && !calme ? 0.12 * Math.sin(t / 380 + m.disque.position.z) : 0
+      const vacille = m.cible < 1 && ambiance ? 0.12 * Math.sin(t / 380 + m.disque.position.z) : 0
       m.face.opacity = m.tranche.opacity = Math.max(0.12, m.opacite + vacille)
       m.eclat = Math.max(0, m.eclat - dt * 0.8)
       m.face.emissive.setRGB(m.eclat * 0.5, m.eclat * 0.9, m.eclat)
-      if (m.cible < 1 || Math.abs(m.cible - m.opacite) > 0.002 || m.eclat > 0) anime = anime || !calme || m.eclat > 0
+      if (Math.abs(m.cible - m.opacite) > 0.002 || m.eclat > 0) anime = true
     }
-    if (!calme) {
-      const p = geoPoussiere.attributes.position
-      for (let k2 = 0; k2 < N; k2++) {
-        let y = p.getY(k2) + dt * 0.12
-        if (y > HAUTEUR) y = 0
-        p.setY(k2, y)
-      }
-      p.needsUpdate = true
+    // Ambiance (poussière, sphère, souvenirs qui vacillent) : 30 images/s au plus,
+    // et arrêt complet après 20 s sans interaction. Sobriété énergétique.
+    const actif = anime && (chemin.length > 0 || ['x', 'z', 'cap'].some(c => Math.abs(vise[c] - cam[c]) > 0.002))
+    if (ambiance) {
+      temps.value = t / 1000
       sphere.position.y = 1.45 + Math.sin(t / 900) * 0.06
-      anime = true
     }
-    renderer.render(scene, camera)
-    if (anime && !horsEcran) boucle = requestAnimationFrame(image)
+    if (actif || t - dernierRendu > 32) {
+      renderer.render(scene, camera)
+      if (actif && dernierRendu) adapter(ecart)
+      dernierRendu = t
+    }
+    if ((anime || ambiance) && !horsEcran) boucle = requestAnimationFrame(image)
   }
-  function reveiller () {
+  // `interaction` : vrai si le visiteur agit (relance l'ambiance), faux pour une simple mise à jour (capteur, taille).
+  function reveiller (interaction = true) {
+    if (interaction) activite = performance.now()
     if (!boucle && !horsEcran) { t0 = performance.now(); boucle = requestAnimationFrame(image) }
   }
   const parent = canvas.parentElement
@@ -400,7 +433,7 @@ export function creerMusee (canvas, etapes, { calme = false, surClic = () => {} 
     renderer.setSize(l, h, false)
     camera.aspect = l / h
     camera.updateProjectionMatrix()
-    reveiller()
+    reveiller(false)
   })
   taille.observe(parent)
   const visibilite = new IntersectionObserver(([v]) => { horsEcran = !v.isIntersecting; if (!horsEcran) reveiller() })
@@ -447,9 +480,10 @@ export function creerMusee (canvas, etapes, { calme = false, surClic = () => {} 
       const couleur = etat.alerte ? '#ff5a4a' : '#3ddc84'
       c.led.material.color.set(couleur); c.led.material.emissive.set(couleur)
       // Action automatique : volets fermés (lumière baissée), climatisation (lumière froide).
-      c.plafonnier.color.set(etat.alerte ? '#9cc8ff' : '#ffe9c4')
-      c.plafonnier.intensity = etat.alerte ? 9 : 20
-      reveiller()
+      c.verriere.color.set(etat.alerte ? '#8fb8e8' : '#fff3d6')
+      c.murs.color.copy(c.teinteMurs)
+      if (etat.alerte) c.murs.color.lerp(new Color('#6f8fb0'), 0.45)
+      reveiller(false)
     },
     /** Réussite proposée par le visiteur ; `montrer` amène la caméra devant la vitrine. */
     contribution (texte, montrer = false) {
@@ -486,5 +520,16 @@ export function creerMusee (canvas, etapes, { calme = false, surClic = () => {} 
 
 export const webglDisponible = () => {
   try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false }
+}
+
+/** Vrai si le navigateur dessine la 3D sans carte graphique (accélération matérielle coupée ou absente). */
+export function renduLogiciel () {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2')
+    const info = gl.getExtension('WEBGL_debug_renderer_info')
+    const nom = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    return /swiftshader|basic render|llvmpipe|software/i.test(nom)
+  } catch { return false }
 }
 
