@@ -16,7 +16,7 @@ s'effacent : il parcourt un musée en 3D pour les raviver avant qu'ils disparais
 
 | Une salle : cartels et gravures au trait | Laboratoire de conservation (Ctrl+Alt+Lab) | Visite guidée (Data Detective) |
 |---|---|---|
-| ![Salle Vivant et Santé : chaque œuvre a son cartel et sa gravure SVG](doc/captures/salle.png) | ![Capteur Gardien-Air : mesures en direct, seuils et alertes](doc/captures/labo.png) | ![Contrôle des places réservées et journal des décisions](doc/captures/visite.png) |
+| ![Salle Vivant et Santé : chaque œuvre a son cartel et sa gravure SVG](doc/captures/salle.png) | ![Laboratoire Gardien-Air : flotte des quatre boîtiers, boîtier GA-0307 en alerte après une visite de groupe, mesures et courbes en direct](doc/captures/labo.png) | ![Contrôle des places réservées et journal des décisions](doc/captures/visite.png) |
 
 ![Musée en 3D : l'atrium à verrière, la sphère de mémoire, les portes des salles et la vitrine des Nuitudiants](doc/captures/musee3d.png)
 
@@ -81,7 +81,7 @@ site/                 front Vue 3 + Vite (aucun backend)
 nginx/default.conf    serveur statique : gzip, cache, en-têtes de sécurité
 ContainerFile         build multi-étapes : Node (tests + build) puis nginx non-root
 Compose.yaml          conteneur en lecture seule, sans capacités, mémoire limitée
-doc/                  énoncés, sélection, notes de rendu des défis, captures
+doc/                  notes des défis, textes des rendus, audit RGAA, captures
 .github/workflows/    CI : build de l'image (lint + tests) et test de fumée du conteneur
 ```
 
@@ -95,7 +95,7 @@ doc/                  énoncés, sélection, notes de rendu des défis, captures
 - **Atrium et salles** : la 3D est un vrai bâtiment, un atrium à verrière et colonnes, avec les 4 salles ouvertes sur ses côtés. On s'y promène librement ; en visite guidée, la caméra entre et sort par les portes.
 - **Vitrine des Nuitudiants** : depuis l'atrium, le visiteur dépose la réussite qu'il veut voir en 2046 ; elle est exposée sur le mur de l'atrium (gardée dans le navigateur).
 - **Carnet d'enquête** : un bouton « Quelque chose cloche ? » sur chaque cartel ; l'accueil suit les failles de mémoire trouvées, sans les dévoiler.
-- **Gardien-Air dans chaque salle 3D** : boîtier mural à écran et voyant, mesures en direct ; un dépassement baisse et refroidit la lumière de la salle.
+- **Gardien-Air dans chaque salle 3D** : le même boîtier que sur `/labo` (écran avec identifiant, état et mesures en direct, voyant vert, laiton ou rouge clignotant) ; un dépassement baisse et refroidit la lumière de la salle.
 - **Souvenirs à raviver** : les 8 œuvres du futur sont dans la brume. Les raviver (en 3D ou en salle) révèle leur texte ; à 8 sur 8, une lettre de 2046 s'ouvre sur l'accueil.
 - **Exposition éphémère du jour** : une œuvre différente mise en avant chaque jour.
 - **Visite guidée**, **laboratoire de conservation**, **vitrine verrouillée** et **Mnémo** : voir les défis ci-dessous.
@@ -125,7 +125,7 @@ titres hiérarchisés, régions `aria-live`, contrastes clair et sombre, aucune 
 | Défi | Où le voir | Notes |
 |---|---|---|
 | Faire revenir une mascotte d'antan | Mnémo, en bas à droite de toutes les pages | [doc/defis/mascotte.md](doc/defis/mascotte.md) |
-| Ctrl+Alt+Lab | `/labo` | [doc/defis/ctrl-alt-lab.md](doc/defis/ctrl-alt-lab.md) |
+| Ctrl+Alt+Lab | `/labo` : flotte de quatre boîtiers, « Simuler un dépassement », scénarios ; boîtiers dans chaque salle 3D | [doc/defis/ctrl-alt-lab.md](doc/defis/ctrl-alt-lab.md) |
 | Cyber Escape Challenge | `/salles/numerique#escape` | [doc/defis/cyber-escape.md](doc/defis/cyber-escape.md) |
 | Data Detective | `/visite` | [doc/defis/data-detective.md](doc/defis/data-detective.md) |
 | Bug dans la matrice | partout : à vous de trouver | [doc/defis/bug-dans-la-matrice.md](doc/defis/bug-dans-la-matrice.md) (à lire **après** l'évaluation) |
