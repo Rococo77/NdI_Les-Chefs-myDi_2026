@@ -140,16 +140,22 @@ function textePanneau (titre, texte) {
   })
 }
 
-// Écran du boîtier Gardien-Air : trois mesures et un état.
-function dessinerCapteur (g, l, h, { alerte = false, lignes = [] } = {}) {
+// Écran du boîtier Gardien-Air (même dessin que sur /labo) : écran clair, identifiant, état et trois mesures.
+const VOYANTS = { ok: '#3ddc84', vigilance: '#e0a93a', alerte: '#ff5a4a' }
+const ETATS_ECRAN = { ok: ['OK', '#2f6b4f'], vigilance: ['VIGILANCE', '#8a5a12'], alerte: ['ALERTE', '#a3271b'] }
+function dessinerCapteur (g, l, h, { id = '', niveau = 'ok', panne = false, astreinte = false, lignes = [] } = {}) {
   g.setTransform(g.canvas.width / l, 0, 0, g.canvas.height / h, 0, 0)
-  g.fillStyle = alerte ? '#3a1414' : '#10201c'; g.fillRect(0, 0, l, h)
-  g.fillStyle = alerte ? '#ff9b8a' : '#8fe3c8'; g.font = `600 30px ${SERIF}`
-  g.fillText('Gardien-Air', 22, 44)
-  g.fillStyle = '#e8f3f1'; g.font = '28px system-ui, sans-serif'
-  lignes.forEach((t, k) => g.fillText(t, 22, 100 + k * 44))
-  g.fillStyle = alerte ? '#ff9b8a' : '#8fe3c8'; g.font = '600 24px system-ui, sans-serif'
-  g.fillText(alerte ? 'ALERTE' : 'Conservation OK', 22, h - 26)
+  g.fillStyle = '#c9d6c4'; g.fillRect(0, 0, l, h)
+  const [texte, couleur] = ETATS_ECRAN[niveau]
+  const etat = astreinte ? 'ASTREINTE' : panne ? 'PANNE CLIM' : texte
+  // Bandeau d'état : inversé (texte clair sur fond coloré) dès que la vitrine n'est plus en conditions normales.
+  if (niveau !== 'ok' || panne) { g.fillStyle = couleur; g.fillRect(0, 0, l, 46) }
+  g.fillStyle = niveau !== 'ok' || panne ? '#f4f1ea' : '#1c2a24'
+  g.font = `600 24px system-ui, sans-serif`; g.textBaseline = 'middle'
+  g.textAlign = 'left'; g.fillText(id, 16, 24)
+  g.textAlign = 'right'; g.fillStyle = niveau !== 'ok' || panne ? '#f4f1ea' : couleur; g.fillText(etat, l - 16, 24)
+  g.fillStyle = '#1c2a24'; g.font = '600 30px system-ui, sans-serif'; g.textAlign = 'center'
+  lignes.forEach((t, k) => g.fillText(t, l / 2, 80 + k * 38))
 }
 
 const halo = () => toile(256, 256, (g, l) => {
@@ -399,18 +405,28 @@ export function creerMusee (canvas, etapes, { calme = false, logiciel = false, s
 
     // Gardien-Air : boîtier sur le mur d'entrée, côté salle ; écran et voyant mis à jour en direct.
     const ecran = document.createElement('canvas')
-    ecran.width = Math.round(256 * finesse); ecran.height = Math.round(288 * finesse)
+    ecran.width = Math.round(304 * finesse); ecran.height = Math.round(184 * finesse)
     const texEcran = new CanvasTexture(ecran)
     texEcran.colorSpace = SRGBColorSpace
+    // Coque carrée à coins arrondis (deux boîtes et quatre cylindres), écran en haut, voyant entre deux grilles d'aération.
     const boitier = new Group()
-    boitier.position.set(-3.4, 0, -EP / 2)
+    boitier.position.set(-3.4, 1.55, -EP / 2)
     boitier.rotation.y = Math.PI
-    boite(boitier, 0.5, 0.62, 0.08, mat('#e6dfd0'), 0, 1.6, 0.04)
-    plan(boitier, new PlaneGeometry(0.42, 0.47), new MeshBasicMaterial({ map: texEcran }), 0, 1.62, 0.085)
-    const led = plan(boitier, new SphereGeometry(0.03, 16, 12), mat('#3ddc84', { emissive: new Color('#3ddc84'), emissiveIntensity: 1.4 }), 0.19, 1.86, 0.09)
+    const coque = mat('#e6dfd0')
+    const C = 0.44, R = 0.07, P = 0.07
+    boite(boitier, C, C - 2 * R, P, coque, 0, 0, P / 2)
+    boite(boitier, C - 2 * R, C, P, coque, 0, 0, P / 2)
+    for (const [x, y] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+      plan(boitier, new CylinderGeometry(R, R, P, 20), coque, x * (C / 2 - R), y * (C / 2 - R), P / 2, Math.PI / 2)
+    }
+    boite(boitier, 0.33, 0.21, 0.004, mat('#8e897e'), 0, 0.085, P + 0.002) // cadre de l'écran
+    plan(boitier, new PlaneGeometry(0.31, 0.19), new MeshBasicMaterial({ map: texEcran }), 0, 0.085, P + 0.005)
+    const grille = mat('#8e897e')
+    for (const x of [-0.12, 0.12]) for (const y of [-0.085, -0.115, -0.145]) boite(boitier, 0.09, 0.008, 0.004, grille, x, y, P + 0.002)
+    const led = plan(boitier, new SphereGeometry(0.022, 16, 12), mat('#3ddc84', { emissive: new Color('#3ddc84'), emissiveIntensity: 1.4 }), 0, -0.115, P + 0.006)
     aile.add(boitier)
-    capteurs[r] = { ecran, texEcran, led, murs, verriere, teinteMurs: murs.color.clone() }
-    dessinerCapteur(ecran.getContext('2d'), 256, 288)
+    capteurs[r] = { ecran, texEcran, led, murs, verriere, teinteMurs: murs.color.clone(), alerte: false }
+    dessinerCapteur(ecran.getContext('2d'), 304, 184)
 
     if (r === 1) {
       // Vitrine des Nuitudiants : la réussite proposée par le visiteur, exposée dans l'atrium.
@@ -621,6 +637,19 @@ ${shader.vertexShader}`.replace('#include <begin_vertex>',
     }
     if ((anime || ambiance) && !horsEcran) boucle = requestAnimationFrame(image)
   }
+  // Voyant en alerte : il clignote, une image toutes les 0,6 s le temps de l'alerte seulement (rien en mouvement réduit).
+  let clignotant = 0
+  let allume = true
+  function clignoter () {
+    const enAlerte = capteurs.filter(c => c?.alerte)
+    if (calme || !enAlerte.length) { clearInterval(clignotant); clignotant = 0; return }
+    if (clignotant) return
+    clignotant = setInterval(() => {
+      allume = !allume
+      for (const c of capteurs) if (c?.alerte) c.led.material.emissiveIntensity = allume ? 1.4 : 0.1
+      reveiller(false)
+    }, 600)
+  }
   // `interaction` : vrai si le visiteur agit (relance l'ambiance), faux pour une simple mise à jour (capteur, taille).
   function reveiller (interaction = true) {
     if (interaction) activite = performance.now()
@@ -711,14 +740,16 @@ ${shader.vertexShader}`.replace('#include <begin_vertex>',
       }
       reveiller(false)
     },
-    /** Gardien-Air de la salle r : { alerte, lignes } (3 lignes de mesures). */
+    /** Gardien-Air de la salle r : { id, niveau, alerte, panne, astreinte, lignes } (3 lignes de mesures). */
     capteur (r, etat) {
       const c = capteurs[r]
       if (!c) return
-      dessinerCapteur(c.ecran.getContext('2d'), 256, 288, etat)
+      dessinerCapteur(c.ecran.getContext('2d'), 304, 184, etat)
       c.texEcran.needsUpdate = true
-      const couleur = etat.alerte ? '#ff5a4a' : '#3ddc84'
-      c.led.material.color.set(couleur); c.led.material.emissive.set(couleur)
+      const couleur = VOYANTS[etat.niveau] ?? VOYANTS.ok
+      c.led.material.color.set(couleur); c.led.material.emissive.set(couleur); c.led.material.emissiveIntensity = 1.4
+      c.alerte = etat.niveau === 'alerte'
+      clignoter()
       // Action automatique : volets fermés (lumière baissée), climatisation (lumière froide).
       c.verriere.color.set(etat.alerte ? '#8fb8e8' : '#fff3d6')
       c.murs.color.copy(c.teinteMurs)
@@ -747,6 +778,7 @@ ${shader.vertexShader}`.replace('#include <begin_vertex>',
     },
     detruire () {
       cancelAnimationFrame(boucle)
+      clearInterval(clignotant)
       taille.disconnect(); visibilite.disconnect()
       for (const [type, f] of [['pointerdown', presser], ['pointermove', bouge], ['pointerup', relacher], ['pointercancel', relacher], ['click', clic]]) canvas.removeEventListener(type, f)
       scene.traverse(obj => {

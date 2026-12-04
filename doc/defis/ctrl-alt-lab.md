@@ -71,7 +71,10 @@ La régulation règle seule une visite de groupe ; seule la panne mène à l'esc
 ## Dans le musée en 3D
 
 Chaque salle du musée 3D a son boîtier Gardien-Air, accroché près de l'entrée :
-- l'écran du boîtier affiche les trois mesures en direct (même simulation, décalée d'une salle à l'autre) et un voyant vert ou rouge ;
+- le boîtier a le même dessin que sur `/labo` : coque carrée à coins arrondis, écran clair avec l'identifiant, l'état et les trois
+  mesures en direct (même simulation, décalée d'une salle à l'autre), voyant entre deux grilles d'aération ;
+- le voyant est vert, laiton en vigilance, rouge et clignotant en alerte (pas de clignotement en mouvement réduit, et une image
+  toutes les 0,6 s seulement pendant l'alerte) ; l'écran affiche aussi « PANNE CLIM » et « ASTREINTE » ;
 - en cas de dépassement, l'action automatique se voit dans la salle : lumière baissée et refroidie (volets fermés, climatisation) ;
 - le cartel de la salle reprend les mesures, l'alerte, un bouton « Simuler un dépassement » et un bouton de pause (RGAA 13.8).
 
