@@ -13,6 +13,12 @@ export function modeles (choisi = process.env.OPENROUTER_MODEL) {
   return [gratuit(choisi ?? '') ? choisi : MODELE_PAR_DEFAUT, SECOURS_GRATUIT]
 }
 const QUESTION_MAX = 300
+const DELAI_MS = 12000
+const ECHECS = {
+  panne: { code: 502, erreur: 'Les archives ne répondent pas pour le moment.' },
+  vide: { code: 502, erreur: 'Les archives ont répondu sans rien dire.' },
+  delai: { code: 504, erreur: 'Les archives mettent trop de temps à répondre.' }
+}
 
 // Le catalogue réel du musée, pour que Mnémo parle de ce qui est exposé et n'invente pas d'œuvres.
 const CATALOGUE = SALLES.map(s => `- ${s.nom} : ${s.oeuvres.map(o => `${o.annee} « ${o.titre} »${o.futur ? ' (souvenir du futur, fiction)' : ''}`).join(' ; ')}`).join('\n')
@@ -59,27 +65,28 @@ export default async function handler (req, res) {
   const ip = String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'inconnue'
   if (tropDeQuestions(ip)) return res.status(429).json({ erreur: 'Trop de questions d’un coup. Laisse-moi une minute.' })
 
-  try {
-    const r = await fetch(API, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${cle}`, 'Content-Type': 'application/json', 'X-Title': 'Musee des reussites de l Humanite' },
-      body: JSON.stringify({
-        models: modeles(),
-        max_tokens: 220,
-        temperature: 0.5,
-        messages: [
-          { role: 'system', content: SYSTEME },
-          { role: 'user', content: `Page actuelle : ${String(page ?? 'inconnue').slice(0, 120)}\nQuestion : ${question.trim()}` }
-        ]
-      }),
-      signal: AbortSignal.timeout(9000)
-    })
-    if (!r.ok) return res.status(502).json({ erreur: 'Les archives ne répondent pas pour le moment.' })
-    const donnees = await r.json()
-    const reponse = donnees.choices?.[0]?.message?.content?.trim()
-    if (!reponse) return res.status(502).json({ erreur: 'Les archives ont répondu sans rien dire.' })
-    return res.status(200).json({ reponse: reponse.slice(0, 900) })
-  } catch {
-    return res.status(504).json({ erreur: 'Les archives mettent trop de temps à répondre.' })
+  const messages = [
+    { role: 'system', content: SYSTEME },
+    { role: 'user', content: `Page actuelle : ${String(page ?? 'inconnue').slice(0, 120)}\nQuestion : ${question.trim()}` }
+  ]
+  // Les modèles gratuits sont parfois lents ou muets : on essaie le suivant (lui aussi gratuit) avant d'abandonner.
+  let echec = ECHECS.panne
+  for (const model of modeles()) {
+    try {
+      const r = await fetch(API, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${cle}`, 'Content-Type': 'application/json', 'X-Title': 'Musee des reussites de l Humanite' },
+        // Pas de raisonnement caché : il consommerait le budget de jetons et laisserait la réponse vide.
+        body: JSON.stringify({ model, messages, max_tokens: 500, temperature: 0.5, reasoning: { enabled: false } }),
+        signal: AbortSignal.timeout(DELAI_MS)
+      })
+      if (!r.ok) { echec = ECHECS.panne; continue }
+      const reponse = (await r.json()).choices?.[0]?.message?.content?.trim()
+      if (reponse) return res.status(200).json({ reponse: reponse.slice(0, 900) })
+      echec = ECHECS.vide
+    } catch {
+      echec = ECHECS.delai
+    }
   }
+  return res.status(echec.code).json({ erreur: echec.erreur })
 }
