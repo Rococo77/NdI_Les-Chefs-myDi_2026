@@ -10,7 +10,7 @@ import { useEnquete } from '../composables/useEnquete.js'
 import { plaqueDe } from '../lib/enquete.js'
 import { useStoredGlobal } from '../composables/useStored.js'
 import { MESURES } from '../lib/sim.js'
-import { PAS_H, flotte, mesurer as mesurer1, forcerPic } from '../lib/gardien.js'
+import { PAS_H, ESCALADE, flotte, mesurer as mesurer1, forcerPic, niveauGlobal } from '../lib/gardien.js'
 import { creerMusee, renduLogiciel, webglDisponible } from '../lib/musee3d.js'
 import { creerAmbiance } from '../lib/ambiance.js'
 
@@ -52,7 +52,10 @@ const capteurs = shallowRef(flotte(SALLES))
 const capteursEnPause = ref(false)
 const fmt = (k, v) => `${v.toLocaleString('fr-FR', { minimumFractionDigits: MESURES[k].decimales, maximumFractionDigits: MESURES[k].decimales })} ${MESURES[k].unite}`
 function afficher () {
-  capteurs.value.forEach((g, r) => musee?.capteur(r, { alerte: g.regulation, lignes: Object.keys(MESURES).map(k => fmt(k, g.mesures[k].valeur)) }))
+  capteurs.value.forEach((g, r) => musee?.capteur(r, {
+    id: g.id, niveau: niveauGlobal(g), alerte: g.regulation, panne: g.panne > 0, astreinte: g.dureeAlerte >= ESCALADE,
+    lignes: Object.keys(MESURES).map(k => fmt(k, g.mesures[k].valeur))
+  }))
 }
 function mesurer () {
   if (document.hidden) return // onglet caché : rien à afficher, on économise
