@@ -59,9 +59,9 @@ Restitution demandée en plus : le lien et le PDF par courriel à jgallet@cesi.f
 > avec cycle jour/nuit, dérive, bruit et pics).
 > Au-delà du seuil (24 °C, 60 % d'humidité, 200 lux), l'alerte se déclenche, les volets se ferment et la climatisation
 > démarre, ce qui fait redescendre la mesure ; une hystérésis évite le clignotement, et si l'alerte dure une heure,
-> l'astreinte est prévenue. Sur la page : la flotte des quatre boîtiers, le bouton « Simuler un dépassement » et quatre
-> scénarios (visite de groupe, plein soleil, vitrine ouverte, panne de climatisation). Les mêmes boîtiers veillent dans le
-> musée en 3D.
+> l'astreinte est prévenue.
+> Sur la page : la flotte des quatre boîtiers, le bouton « Simuler un dépassement » et quatre scénarios (visite de groupe,
+> plein soleil, vitrine ouverte, panne de climatisation) ; les mêmes boîtiers veillent dans le musée en 3D.
 
 ## Cyber Escape Challenge
 
