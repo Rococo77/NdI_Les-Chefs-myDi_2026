@@ -32,6 +32,7 @@ function noter (msg) {
 }
 
 function tick () {
+  if (document.hidden) return
   t += PAS_H
   heure.value = t
   const r = mesurer(gardien.value, t)
@@ -74,23 +75,17 @@ const points = (cle, m) => m.historique.map((h, i) => `${(i * W) / (HISTORIQUE -
 const y = (cle, v) => echelle(MESURES[cle])(v).toFixed(1)
 
 let minuteur
-onMounted(() => { tick(); minuteur = setInterval(tick, PAS_MS) })
+onMounted(() => {
+  for (let i = HISTORIQUE - 1; i > 0; i--) gardien.value = mesurer(gardien.value, t - i * PAS_H).gardien
+  tick()
+  minuteur = setInterval(tick, PAS_MS)
+})
 onBeforeUnmount(() => clearInterval(minuteur))
 </script>
 
 <template>
   <h1>Laboratoire de conservation</h1>
-  <section class="panneau" aria-labelledby="objet-titre">
-    <h2 id="objet-titre">Gardien-Air, capteur de conservation des vitrines</h2>
-    <dl class="fiche-objet">
-      <dt>Ce qu’il mesure</dt><dd>Température, humidité relative et éclairement à l’intérieur d’une vitrine.</dd>
-      <dt>Où</dt><dd>Un boîtier de 5 cm imprimé en 3D, aimanté au fond de chaque vitrine du musée. Celui-ci : <strong>{{ gardien.id }}</strong>, {{ gardien.emplacement }}.</dd>
-      <dt>Pourquoi</dt><dd>Un musée qui expose 2006 à 2046 doit garder ses objets intacts pour 2046 : trop d’humidité, de chaleur ou de lumière les abîme. Nos souvenirs du futur sont fragiles, on les protège.</dd>
-      <dt>Ce qu’il fait seul</dt><dd>Au-delà du seuil, il ferme les volets de la vitrine et lance la climatisation, jusqu’au retour sous le seuil moins une marge (hystérésis, pour ne pas clignoter).</dd>
-      <dt>Réseau</dt><dd>Une trame radio (LoRaWAN) toutes les 10 min, sur pile pour plusieurs années. Ici simulées : une trame toutes les 2 s.</dd>
-      <dt>Données</dt><dd>Simulées (jumeau numérique) : cycle jour/nuit, dérive lente, bruit de mesure et pics, freinés par la régulation quand elle agit.</dd>
-    </dl>
-  </section>
+  <p>Gardien-Air surveille la vitrine 7 de la salle 3 en direct. Fais dépasser un seuil pour voir le boîtier fermer les volets et lancer la climatisation.</p>
 
   <div class="row">
     <label class="visually-hidden" for="pic-mesure">Mesure à faire dépasser</label>
@@ -103,7 +98,7 @@ onBeforeUnmount(() => clearInterval(minuteur))
   <p class="status" :class="global" role="status">
     <template v-if="gardien.regulation">Alerte : volets fermés et climatisation activés automatiquement.</template>
     <template v-else-if="global === 'vigilance'">Vigilance : une mesure approche de son seuil.</template>
-    <template v-else>Conditions de conservation normales.</template>
+    <template v-else>Conditions normales : volets ouverts, climatisation à l’arrêt.</template>
   </p>
 
   <div class="gauges">
@@ -118,6 +113,18 @@ onBeforeUnmount(() => clearInterval(minuteur))
       </svg>
     </section>
   </div>
+
+  <section class="panneau" aria-labelledby="objet-titre">
+    <h2 id="objet-titre">Gardien-Air, capteur de conservation des vitrines</h2>
+    <dl class="fiche-objet">
+      <dt>Ce qu’il mesure</dt><dd>Température, humidité relative et éclairement à l’intérieur d’une vitrine.</dd>
+      <dt>Où</dt><dd>Un boîtier de 5 cm imprimé en 3D, aimanté au fond de chaque vitrine du musée. Celui-ci : <strong class="sans-coupure">{{ gardien.id }}</strong>, {{ gardien.emplacement }}.</dd>
+      <dt>Pourquoi</dt><dd>Un musée qui expose 2006 à 2046 doit garder ses objets intacts pour 2046 : trop d’humidité, de chaleur ou de lumière les abîme. Nos souvenirs du futur sont fragiles, on les protège.</dd>
+      <dt>Ce qu’il fait seul</dt><dd>Au-delà du seuil, il ferme les volets de la vitrine et lance la climatisation, jusqu’au retour sous le seuil moins une marge (hystérésis, pour ne pas clignoter).</dd>
+      <dt>Réseau</dt><dd>Une trame radio (LoRaWAN) toutes les 10 min, sur pile pour plusieurs années. Ici simulées : une trame toutes les 2 s.</dd>
+      <dt>Données</dt><dd>Simulées (jumeau numérique) : cycle jour/nuit, dérive lente, bruit de mesure et pics, freinés par la régulation quand elle agit.</dd>
+    </dl>
+  </section>
 
   <div class="labo-bas">
     <section class="panneau" aria-labelledby="trame-titre">
