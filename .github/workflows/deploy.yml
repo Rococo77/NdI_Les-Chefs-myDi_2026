@@ -1,0 +1,50 @@
+name: Déploiement Vercel
+
+# Le dépôt est en SHA-256 : l'intégration Git de Vercel ne sait pas le cloner.
+# On construit donc ici, puis on envoie le résultat avec la CLI Vercel.
+# main = production, dev = prévisualisation.
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VERCEL_ORG_ID: team_8KQiX6mPOaQ4khGZGAiaiwc8
+  VERCEL_PROJECT_ID: prj_1oOY4ND7vZOKSlaVu8q4BICFuOny
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Jeton Vercel présent
+        run: test -n "$VERCEL_TOKEN" || { echo "::error::Secret VERCEL_TOKEN manquant (Settings > Secrets and variables > Actions)."; exit 1; }
+
+      - name: Récupération du code
+        run: |
+          git init -q --object-format=sha256 .
+          git fetch -q --depth=1 "https://github.com/${{ github.repository }}" "${{ github.sha }}"
+          git checkout -q FETCH_HEAD
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: CLI Vercel
+        run: npm install -g vercel@latest --no-audit --no-fund
+
+      - name: Build et envoi
+        run: |
+          if [ "${{ github.ref_name }}" = "main" ]; then cible=production; prod=--prod; else cible=preview; prod=; fi
+          vercel pull --yes --environment=$cible --token="$VERCEL_TOKEN"
+          vercel build $prod --token="$VERCEL_TOKEN"
+          url=$(vercel deploy --prebuilt $prod --token="$VERCEL_TOKEN")
+          echo "Déployé : $url" | tee -a "$GITHUB_STEP_SUMMARY"
