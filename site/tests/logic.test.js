@@ -46,8 +46,23 @@ test('data detective : 12 affichées, 13 après correction, 1 doublon', () => {
 })
 
 test('escape : les réponses attendues correspondent aux empreintes', () => {
-  const reponses = ['corriger', 'Mnémosyne', ' 203.0.113.42 ']
-  ENIGMES.forEach((e, i) => assert.equal(empreinte(reponses[i]), e.empreinte))
+  const reponses = { forensics: ' 203.0.113.42 ', web: 'Mnémosyne', crypto: 'corriger', reverse: 'PATCH' }
+  for (const e of ENIGMES) {
+    assert.equal(e.indices.length, 3, `${e.id} : trois indices progressifs`)
+    if (e.id !== 'pwn') assert.equal(empreinte(reponses[e.id]), e.empreinte, e.id)
+  }
+  // Les données affichées mènent bien aux réponses : Base64 + César, OU exclusif.
+  const cesar = s => s.replace(/[A-Z]/g, c => String.fromCharCode((c.charCodeAt(0) - 65 + 23) % 26 + 65))
+  assert.equal(cesar(atob('RlJVVUxKSFU=')).toLowerCase(), 'corriger')
+  assert.equal(String.fromCharCode(...[119, 102, 115, 100, 111].map(n => n ^ 7)), 'patch')
+})
+
+test('escape : débordement de tampon du lecteur de badge', async () => {
+  const { copierBadge } = await import('../src/lib/escape.js')
+  assert.equal(copierBadge('Ada').role, 'visiteur')
+  assert.equal(copierBadge('AAAAAAAA').role, '', 'l’octet de fin efface le rôle')
+  assert.deepEqual(copierBadge('AAAAAAAAadmin'), { ...copierBadge('AAAAAAAAadmin'), role: 'admin', plantage: false })
+  assert.equal(copierBadge('AAAAAAAAadministr').plantage, true, 'au-delà du rôle : plantage')
 })
 
 test('collection : filtres texte (sans accents), salle et période', async () => {

@@ -584,6 +584,37 @@ input[type="text"], input[type="search"], select, textarea { border: 0; border-r
 /* Énigmes de l'escape game */
 .enigme { border-top: 1px solid var(--filet); padding-top: 1rem; margin-top: 1rem; }
 .enigme h3 .ok { font-family: var(--sans); font-size: .9rem; margin-left: .5rem; }
+.vitrine-escape { display: block; width: 100%; max-width: 26rem; margin: 1rem auto .25rem; overflow: visible; }
+.vitrine-escape .socle { fill: var(--filet); }
+.vitrine-escape .caisson { fill: var(--mur); stroke: var(--encre-douce); stroke-width: 1.5; }
+.vitrine-escape .relique path { fill: none; stroke: var(--memoire); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.vitrine-escape .vitre { fill: var(--memoire); fill-opacity: .14; stroke: var(--memoire); stroke-opacity: .5; }
+.vitrine-escape .cadenas rect { fill: var(--alerte); }
+.vitrine-escape .cadenas .anse { fill: none; stroke: var(--alerte); stroke-width: 2.4; }
+.vitrine-escape .anse, .vitrine-escape .vitre { transform-box: fill-box; transform-origin: left bottom; }
+.vitrine-escape .cadenas.libre rect { fill: var(--succes); }
+.vitrine-escape .cadenas.libre .anse { stroke: var(--succes); transform: translate(6px, -4px) rotate(25deg); }
+.vitrine-escape.ouverte .vitre { transform: translateY(-88px); fill-opacity: .06; }
+.tampon { margin: .5rem 0 1rem; }
+.tampon .cases { display: grid; grid-template-columns: repeat(17, minmax(0, 1fr)); gap: 2px; max-width: 34rem; font-family: ui-monospace, monospace; }
+.tampon .cases span { aspect-ratio: 1; display: grid; place-items: center; border: 1px solid var(--filet); border-radius: 2px; font-size: .85rem; color: var(--encre-douce); }
+.tampon .nom { background: color-mix(in srgb, var(--memoire) 10%, transparent); }
+.tampon .role { background: color-mix(in srgb, var(--alerte) 10%, transparent); }
+.tampon .ecrite { color: var(--encre); font-weight: 700; border-color: var(--encre-douce); }
+.tampon .role.ecrite { background: color-mix(in srgb, var(--alerte) 28%, transparent); }
+.tampon .fin { color: var(--encre-douce); }
+.tampon .hors { border-style: dashed; }
+.tampon .hors.ecrite { background: var(--alerte); color: var(--mur); }
+.tampon figcaption { font-size: .9rem; margin-top: .4rem; }
+.leg-nom, .leg-role { padding: 0 .3em; border-radius: 2px; }
+.leg-nom { background: color-mix(in srgb, var(--memoire) 18%, transparent); }
+.leg-role { background: color-mix(in srgb, var(--alerte) 18%, transparent); }
+.indices { margin: .5rem 0; padding-left: 1.4rem; }
+.indices li { margin: .2rem 0; }
+.rapport { border-top: 1px solid var(--filet); margin-top: 1rem; padding-top: 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .vitrine-escape .anse, .vitrine-escape .vitre { transition: transform .5s ease, fill-opacity .5s ease; }
+}
 @media (max-width: 34rem) {
   .frise .quoi { font-size: .75rem; hyphens: auto; }
 }
