@@ -39,9 +39,18 @@ test('simulation : « Simuler un dépassement » franchit le seuil puis revient'
   }
 })
 
-test('data detective : 12 affichées, 13 après correction, 1 doublon', () => {
+test('data detective : 12 affichées, 14 sûres après correction, 15 au plus, journal rejouable', async () => {
+  const { classer, placesRestantes, corrigesAcceptes } = await import('../src/lib/detective.js')
+  assert.deepEqual(classer(RESERVATIONS).filter(t => t !== 'ok').sort(), ['annulee', 'doublon', 'manquant'])
+  assert.equal(placesRestantes(CAPACITE, RESERVATIONS, ['doublon', 'annulee', 'manquant']), 15)
+  // La dernière décision par anomalie l'emporte ; les entrées sans contrôle (ancien format) visent le doublon.
+  assert.deepEqual(corrigesAcceptes([
+    { decision: 'acceptée' },
+    { controle: 'annulee', decision: 'acceptée' },
+    { controle: 'annulee', decision: 'laissée à vérifier' }
+  ]), ['doublon'])
   assert.equal(placesAffichees(CAPACITE, RESERVATIONS), 12)
-  assert.equal(placesCorrigees(CAPACITE, RESERVATIONS), 13)
+  assert.equal(placesCorrigees(CAPACITE, RESERVATIONS), 14)
   assert.equal(doublons(RESERVATIONS).length, 1)
 })
 

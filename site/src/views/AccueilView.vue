@@ -4,8 +4,7 @@ import { SALLES, OEUVRES } from '../data/salles.js'
 import { LETTRE } from '../data/recit.js'
 import GravurePicto from '../components/GravurePicto.vue'
 import MiroirWebb from '../components/MiroirWebb.vue'
-import { CAPACITE, RESERVATIONS } from '../data/visite.js'
-import { placesAffichees } from '../lib/detective.js'
+import { useDetective } from '../composables/useDetective.js'
 import { oeuvreDuJour } from '../lib/collection.js'
 import { useCarnet } from '../composables/useCarnet.js'
 import { usePrologue } from '../composables/usePrologue.js'
@@ -14,7 +13,8 @@ import { ANOMALIES, INDICES, phrase, prochainIndice } from '../lib/enquete.js'
 import { signaler } from '../composables/useMascotte.js'
 import { useStoredGlobal } from '../composables/useStored.js'
 
-const places = placesAffichees(CAPACITE, RESERVATIONS)
+// Même chiffre que la page de visite, corrections acceptées comprises.
+const { affichees: places } = useDetective()
 const duJour = oeuvreDuJour(OEUVRES, new Date())
 const carnet = useCarnet()
 const { rejouer } = usePrologue()
