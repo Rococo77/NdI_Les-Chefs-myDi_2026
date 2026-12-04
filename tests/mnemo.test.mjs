@@ -1,7 +1,7 @@
 // Fonction /api/mnemo : validations, clé absente, appel OpenRouter simulé (aucun appel réseau réel).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import handler, { SYSTEME } from '../api/mnemo.mjs'
+import handler, { SYSTEME, modeles, gratuit } from '../api/mnemo.mjs'
 
 function appeler (body, { methode = 'POST', ip = '1.2.3.4' } = {}) {
   const res = { code: 0, corps: null, entetes: {} }
@@ -47,4 +47,11 @@ test('mnemo : panne du modèle et limite de questions', async () => {
   const codes = []
   for (let k = 0; k < 9; k++) codes.push((await appeler({ question: 'Encore ?' }, { ip: '7.7.7.7' })).code)
   assert.deepEqual([codes[7], codes[8]], [200, 429])
+})
+
+test('mnemo : seulement des modèles gratuits, même si un modèle payant est configuré', () => {
+  assert.deepEqual(modeles(undefined), ['google/gemma-4-31b-it:free', 'openrouter/free'])
+  assert.deepEqual(modeles('nvidia/nemotron-3.5-lightning:free'), ['nvidia/nemotron-3.5-lightning:free', 'openrouter/free'])
+  assert.deepEqual(modeles('openai/gpt-5'), ['google/gemma-4-31b-it:free', 'openrouter/free'])
+  assert.ok(modeles().every(gratuit))
 })
