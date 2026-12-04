@@ -157,9 +157,32 @@ pre { background: var(--mur); border: 1px solid var(--filet); border-radius: var
 .pastille { position: absolute; top: -2px; right: -2px; width: .9rem; height: .9rem; border-radius: 50%; background: var(--laiton); border: 2px solid var(--vitrine); }
 .mascotte-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
 .mascotte-actions button { font-size: .85rem; padding: .3rem .65rem; min-height: 2.25rem; }
+/* Geste proposé par Mnémo : l'action principale de la bulle. */
+.mascotte-geste { display: block; margin: 0 0 .7rem; }
+.mascotte-question { margin: 0 0 .7rem; font-size: .9rem; }
+.mascotte-question .ligne { display: flex; gap: .4rem; margin-top: .3rem; }
+.mascotte-question input { flex: 1; min-width: 0; }
+.mascotte-question button { font-size: .85rem; padding: .3rem .75rem; }
+.mascotte-note { margin: .3rem 0 0; font-size: .75rem; color: var(--encre-douce); }
+.mascotte-historique { margin-top: .6rem; font-size: .85rem; color: var(--encre-douce); }
+.mascotte-historique summary { cursor: pointer; }
+.mascotte-historique ol { margin: .4rem 0 0; padding-left: 1.2rem; }
+/* Humeur : la lumière de l'antenne et le liseré de la bulle changent avec le visage (le texte reste la référence). */
+.mascotte-btn .antenne { fill: currentColor; }
+.mascotte-btn.humeur-joie .antenne { fill: #2f7a8c; }
+.mascotte-btn.humeur-inquiet .antenne { fill: #b3261e; }
+.mascotte-btn.humeur-pense .antenne { fill: #7a5c12; }
+.mascotte-btn.humeur-dort { opacity: .75; }
+.mascotte-bulle.humeur-inquiet { outline: 2px solid color-mix(in srgb, #b3261e 55%, transparent); outline-offset: -2px; }
 @media (prefers-reduced-motion: no-preference) {
   .mascotte-btn.parle { animation: hop .5s ease-in-out 2; }
   @keyframes hop { 50% { transform: translateY(-5px); } }
+  .mascotte-btn.humeur-inquiet.parle { animation: tremble .12s linear 5; }
+  @keyframes tremble { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+  .mascotte-btn:is(.humeur-calme, .humeur-pense) .yeux { transform-origin: 20px 19px; animation: cligne 5s infinite; }
+  @keyframes cligne { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+  .mascotte-btn .zzz { animation: zzz 2.4s ease-in-out infinite; }
+  @keyframes zzz { 50% { transform: translate(2px, -3px); opacity: .4; } }
   .mascotte-bulle { animation: apparait .18s ease-out; }
   @keyframes apparait { from { opacity: 0; transform: translateY(6px); } }
 }

@@ -20,6 +20,10 @@ jobs:
           git fetch -q --depth=1 "https://github.com/${{ github.repository }}" "${{ github.sha }}"
           git checkout -q FETCH_HEAD
 
+      # Fonction serveur de Mnémo (déployée sur Vercel, hors conteneur) : tests sans réseau.
+      - name: Tests de la fonction /api/mnemo
+        run: node --test tests/*.test.mjs
+
       # Le ContainerFile lance lint, tests et build : une seule commande suffit.
       - name: Build de l'image (lint + tests + build)
         run: podman build -f ContainerFile -t localhost/musee-reussites-humanite .

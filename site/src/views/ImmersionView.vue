@@ -123,7 +123,19 @@ function surProche (i) {
   depuisScene = true
   pos.value = i
 }
+// Mnémo propose de guider le visiteur jusqu'au prochain souvenir qui s'efface.
+function guider () {
+  const e = etapes.find(x => x.type === 'oeuvre' && !lisible(x.oeuvre))
+  if (!e) {
+    signaler('guide', 'Tous les souvenirs sont sauvés. Promène-toi librement, ou cherche ce qui cloche encore.', 2)
+    return
+  }
+  signaler('guide', 'Promène-toi avec les flèches ou Z Q S D, fais glisser la scène pour regarder. Des souvenirs s’effacent sur les murs.', 2, {
+    libelle: 'Me guider vers un souvenir qui s’efface', faire: () => { pos.value = e.i }
+  })
+}
 onMounted(() => {
+  guider()
   addEventListener('keydown', clavier)
   addEventListener('keyup', lacher)
   addEventListener('blur', toutRelacher)

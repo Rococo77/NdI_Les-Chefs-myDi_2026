@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineAsyncComponent, nextTick, onMounted, onBeforeUnmount, reactive } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onBeforeUnmount, reactive, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { SALLES, OEUVRES, salleParId } from '../data/salles.js'
 import { useCarnet } from '../composables/useCarnet.js'
@@ -44,6 +44,25 @@ function clavier (e) {
   if (e.key === 'n') router.push(`/salles/${voisine(1).id}`)
   if (e.key === 'p') router.push(`/salles/${voisine(-1).id}`)
 }
+// Mnémo accueille la salle avec un geste utile : aller au souvenir qui s'efface, ou passer à la salle suivante.
+watch(salle, s => {
+  if (!s) return
+  const efface = oeuvres.value.find(o => !lisible(o))
+  if (efface) {
+    signaler('guide', `${s.nom}. Un souvenir s’efface ici : « ${efface.titre} ». Les touches « n » et « p » changent de salle.`, 2, {
+      libelle: 'Aller au souvenir qui s’efface',
+      faire: () => {
+        const bloc = document.getElementById(efface.id)
+        bloc?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+        bloc?.querySelector('.raviver')?.focus({ preventScroll: true })
+      }
+    })
+  } else {
+    signaler('guide', `${s.nom}. Tous ses souvenirs sont sauvés. La touche « n » passe à la salle suivante.`, 2, {
+      libelle: `Aller à la ${voisine(1).nom}`, faire: () => router.push(`/salles/${voisine(1).id}`)
+    })
+  }
+}, { immediate: true })
 onMounted(() => addEventListener('keydown', clavier))
 onBeforeUnmount(() => removeEventListener('keydown', clavier))
 </script>
