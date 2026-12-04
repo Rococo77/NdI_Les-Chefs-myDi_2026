@@ -120,3 +120,58 @@ test('enquête : seules les vraies failles comptent, la faille 3D seulement en 3
   assert.deepEqual(phrase(['arn']), [null, 'mémoire', null, null, null, null, null, null])
   assert.equal(phrase(Object.keys(ANOMALIES)).join(' '), 'Une mémoire vérifiée est une mémoire qui dure.')
 })
+
+test('gardien : niveaux vigilance / alerte, hystérésis sans clignotement', async () => {
+  const { niveau } = await import('../src/lib/sim.js')
+  const h = MESURES.humidite
+  assert.equal(niveau(h, 50), 'ok')
+  assert.equal(niveau(h, 58), 'vigilance')
+  assert.equal(niveau(h, 61), 'alerte')
+  // Juste sous le seuil : l'alerte en cours tient, une nouvelle ne se déclenche pas.
+  assert.equal(niveau(h, 59, true), 'alerte')
+  assert.equal(niveau(h, 59, false), 'vigilance')
+  assert.equal(niveau(h, 56, true), 'ok')
+})
+
+test('gardien : la régulation automatique ramène la mesure plus vite', () => {
+  for (const cfg of Object.values(MESURES)) {
+    const duree = regulation => {
+      const rand = lcg(3)
+      let etat = declencherPic(cfg, etatInitial())
+      for (let i = 1; i < 100; i++) {
+        const r = pas(cfg, etat, 12, rand, regulation)
+        etat = r.etat
+        if (!depasse(cfg, r.valeur)) return i
+      }
+      return Infinity
+    }
+    assert.ok(duree(true) < duree(false), `${cfg.label} : la régulation n'accélère pas le retour`)
+  }
+})
+
+test('gardien : dépassement simulé, régulation, trame et export CSV', async () => {
+  const { nouveauGardien, mesurer, forcerPic, trame, versCsv, heureSimulee, niveauGlobal } = await import('../src/lib/gardien.js')
+  const rand = lcg(11)
+  let g = nouveauGardien({ id: 'GA-TEST' })
+  let r = mesurer(g, 12, rand)
+  assert.equal(r.alertes.length, 0)
+  assert.equal(r.gardien.regulation, false)
+  r = mesurer(forcerPic(r.gardien, 'temperature'), 12.2, rand)
+  assert.deepEqual(r.alertes, ['temperature'], 'alerte dès la trame suivante')
+  assert.equal(r.gardien.regulation, true, 'volets et climatisation activés')
+  assert.equal(niveauGlobal(r.gardien), 'alerte')
+  g = r.gardien
+  let retour = false
+  for (let i = 0; i < 40 && !retour; i++) { r = mesurer(g, 12.4 + i / 6, rand); g = r.gardien; retour = r.retours.includes('temperature') }
+  assert.ok(retour && !g.regulation, 'retour à la normale et régulation coupée')
+  const tr = trame(g, 12.5)
+  assert.equal(tr.appareil, 'GA-TEST')
+  assert.equal(tr.seq, g.seq)
+  assert.ok(tr.rssi_dbm <= -65 && tr.rssi_dbm >= -71)
+  assert.ok(tr.batterie_pct > 90 && tr.batterie_pct <= 94)
+  assert.equal(heureSimulee(25.5), '01:30')
+  const csv = versCsv(g).trim().split('\n')
+  assert.equal(csv[0], 'heure_simulee;temperature_deg_C;humidite_pct;lumiere_lux')
+  assert.equal(csv.length, g.mesures.temperature.historique.length + 1)
+  assert.match(csv[1], /^\d\d:\d\d;\d+(,\d)?;\d+;\d+$/)
+})
