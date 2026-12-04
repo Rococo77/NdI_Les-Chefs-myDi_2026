@@ -10,13 +10,25 @@ import { oeuvreDuJour } from '../lib/collection.js'
 import { useCarnet } from '../composables/useCarnet.js'
 import { usePrologue } from '../composables/usePrologue.js'
 import { useEnquete } from '../composables/useEnquete.js'
-import { ANOMALIES } from '../lib/enquete.js'
+import { ANOMALIES, INDICES, prochainIndice } from '../lib/enquete.js'
+import { signaler } from '../composables/useMascotte.js'
+import { useStoredGlobal } from '../composables/useStored.js'
 
 const places = placesAffichees(CAPACITE, RESERVATIONS)
 const duJour = oeuvreDuJour(OEUVRES, new Date())
 const carnet = useCarnet()
 const { rejouer } = usePrologue()
 const enquete = useEnquete()
+// Indices à la demande : Mnémo dit où chercher la prochaine faille, jamais ce qu'elle est.
+const indicesPris = useStoredGlobal('enquete.indices', 0)
+const indice = ref('')
+function demanderIndice () {
+  const id = prochainIndice(enquete.trouvees.value)
+  if (!id) return
+  indicesPris.value++
+  indice.value = INDICES[id]
+  signaler('indice', `Un indice : ${INDICES[id]}`, 2)
+}
 const souvenirsDe = s => OEUVRES.filter(o => o.salle === s && o.futur)
 const ravivesDe = s => souvenirsDe(s).filter(o => carnet.estSauve(o.id)).length
 const lettre = ref(null)
@@ -109,6 +121,11 @@ const FRISE = [
     <h2 id="titre-enquete">Ton carnet d’enquête</h2>
     <p class="lead"><span class="chiffre">{{ enquete.nombre.value }}</span> sur {{ enquete.total }} failles de mémoire consignées.</p>
     <p>Le voyage a laissé des traces : des détails se contredisent, d’autres manquent. Quand quelque chose cloche sur un cartel, en salle ou en 3D, signale-le. Certaines failles se cachent hors des cadres.</p>
+    <div v-if="enquete.nombre.value < enquete.total" class="indice">
+      <button type="button" class="secondary" @click="demanderIndice">Demander un indice à Mnémo</button>
+      <p v-if="indice" class="indice-texte">{{ indice }}</p>
+      <p v-if="indicesPris" class="discret">Indices demandés : {{ indicesPris }}</p>
+    </div>
     <ol v-if="enquete.nombre.value" class="failles">
       <li v-for="id in enquete.trouvees.value" :key="id">{{ ANOMALIES[id] }}</li>
     </ol>

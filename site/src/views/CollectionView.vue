@@ -6,6 +6,7 @@ import { filtrer } from '../lib/collection.js'
 import { useCarnet } from '../composables/useCarnet.js'
 import GravurePicto from '../components/GravurePicto.vue'
 import MiroirWebb from '../components/MiroirWebb.vue'
+import SignalAnomalie from '../components/SignalAnomalie.vue'
 
 const PERIODES = [
   { valeur: '', label: 'Toutes' },
@@ -25,6 +26,8 @@ watch([texte, salle, periode], ([q, s, p]) => {
 
 const resultats = computed(() => filtrer(OEUVRES, { texte: texte.value, salle: salle.value, periode: periode.value }))
 const { estSauve } = useCarnet()
+// Faille de mémoire : une 33e carte que le compteur ignore. Le musée s'expose lui-même parmi les souvenirs.
+const fantome = computed(() => !texte.value && !salle.value && periode.value !== 'passe')
 
 function effacer () {
   texte.value = salle.value = periode.value = ''
@@ -71,6 +74,16 @@ function effacer () {
         <h2><RouterLink :to="`/salles/${o.salle.id}#${o.id}`">{{ o.titre }}</RouterLink></h2>
         <p class="lieu">{{ o.lieu }}, {{ o.salle.nom }}</p>
         <p v-if="o.futur" class="statut">Souvenir du futur{{ estSauve(o.id) ? ', sauvé dans votre carnet' : ', pas encore sauvé' }}</p>
+      </div>
+    </li>
+    <li v-if="fantome" class="futur">
+      <div class="vitrine-oeuvre"><GravurePicto nom="musee" /></div>
+      <div>
+        <p class="annee">2046</p>
+        <h2><RouterLink to="/">Le musée des réussites de l’Humanité</RouterLink></h2>
+        <p class="lieu">Ici, maintenant</p>
+        <p class="statut">Souvenir du futur, en train de se former</p>
+        <SignalAnomalie cible="fantome" />
       </div>
     </li>
   </ul>

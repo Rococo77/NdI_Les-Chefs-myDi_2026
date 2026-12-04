@@ -506,6 +506,9 @@ input[type="text"], input[type="search"], select, textarea { border: 0; border-r
 .signal-retour:empty { display: none; }
 .enquete { margin: 2rem 0 4rem; padding: 2.5rem; border-radius: 2.5rem; background: var(--argile); box-shadow: var(--bombe); }
 .enquete .chiffre { font-family: var(--serif); font-size: 2.4rem; color: var(--memoire); }
+.indice { margin: 1rem 0; }
+.indice-texte { margin: .6rem 0 0; font-style: italic; }
+.indice .discret { margin: .25rem 0 0; font-size: .85rem; color: var(--encre-douce); }
 .failles { margin: 1rem 0 0; padding-left: 1.4rem; }
 .failles li { margin: .35rem 0; }
 .horloge { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; }

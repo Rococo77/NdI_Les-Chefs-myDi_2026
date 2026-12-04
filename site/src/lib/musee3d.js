@@ -2,13 +2,13 @@
 // Marche libre (clavier, souris, tactile) avec collisions, ou visite guidée : la caméra glisse d'œuvre en œuvre par les portes.
 // Chargé uniquement sur /immersion. Rendu à la demande quand rien ne bouge, pixel ratio plafonné, pause hors écran.
 import {
-  ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, CircleGeometry, Color,
+  ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, Frustum, Matrix4, BufferGeometry, CanvasTexture, CircleGeometry, Color,
   CylinderGeometry, Float32BufferAttribute, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshLambertMaterial,
   PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, Raycaster, Scene, SphereGeometry, SpotLight,
   SRGBColorSpace, TorusGeometry, Vector2, Vector3, WebGLRenderer
 } from 'three'
 import { PICTOS, WEBB } from '../data/pictos.js'
-import { PLAQUES_3D } from './enquete.js'
+import { PLAQUES_3D, PLAQUES_INSTABLES } from './enquete.js'
 
 const ATRIUM = 12 // atrium carré de 12 m, plus haut que les salles
 const H_ATRIUM = 5.6
@@ -235,6 +235,25 @@ export function creerMusee (canvas, etapes, { calme = false, logiciel = false, s
 
   // Une sculpture au centre de chaque salle ; elles tournent doucement pendant l'ambiance.
   const tournants = []
+  // Plaques instables (faille de mémoire) : elles changent quand elles quittent le champ de vision.
+  const instables = []
+  const champ = new Frustum()
+  const matrice = new Matrix4()
+  const centre = new Vector3()
+  function observer () {
+    if (!instables.length) return
+    champ.setFromProjectionMatrix(matrice.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+    for (const p of instables) {
+      p.plaque.getWorldPosition(centre)
+      const vue = champ.containsPoint(centre) && centre.distanceTo(camera.position) < 9
+      if (p.vue && !vue) {
+        p.k = (p.k + 1) % p.variantes.length
+        p.plaque.material.map.dispose()
+        p.plaque.material.map = textePlaque(p.variantes[p.k], p.o.titre, p.o.futur)
+      }
+      p.vue = vue
+    }
+  }
   function sculpture (id, teinte) {
     const g = new Group()
     boite(g, 0.9, 0.8, 0.9, mat('#e6dfd0'), 0, 0.4, 0)
@@ -419,7 +438,9 @@ export function creerMusee (canvas, etapes, { calme = false, logiciel = false, s
       const o = e.oeuvre
       const groupe = new Group()
       const { cadre, toile: toileM, face, passe } = tableau(groupe, o, teinte)
-      const plaque = plan(groupe, new PlaneGeometry(1.3, 0.38), new MeshBasicMaterial({ map: textePlaque(PLAQUES_3D[o.id] ?? String(o.annee), o.titre, o.futur) }), 0, 0.88, 0.02)
+      const variantes = PLAQUES_INSTABLES[o.id]
+      const plaque = plan(groupe, new PlaneGeometry(1.3, 0.38), new MeshBasicMaterial({ map: textePlaque(variantes?.[0] ?? PLAQUES_3D[o.id] ?? String(o.annee), o.titre, o.futur) }), 0, 0.88, 0.02)
+      if (variantes) instables.push({ plaque, o, variantes, k: 0, vue: false })
       accrocher(groupe, place)
       cliquable(toileM, e.i); cliquable(cadre, e.i); cliquable(plaque, e.i)
       medaillons.set(o.id, { o, face, tranche: passe, phase: k * 1.3, opacite: 1, cible: 1, eclat: 0 })
@@ -578,6 +599,7 @@ ${shader.vertexShader}`.replace('#include <begin_vertex>',
     }
     if (actif || t - dernierRendu > 32) {
       renderer.render(scene, camera)
+      observer()
       if (actif && dernierRendu) adapter(ecart)
       dernierRendu = t
     }
