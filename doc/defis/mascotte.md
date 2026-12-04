@@ -24,6 +24,6 @@ quand on le fait taire. L'antenne prend la couleur de l'humeur ; le texte reste 
   `OPENROUTER_API_KEY`, jamais exposée au navigateur. Le prompt contient le catalogue réel du musée (pour ne rien inventer)
   et interdit de révéler les failles de mémoire ou les solutions des énigmes ; les failles ne sont pas dans le prompt.
   Question limitée à 300 caractères, réponse à 220 jetons, 8 questions par minute et par adresse, aucune conservation.
-  Modèle gratuit par défaut, remplaçable par `OPENROUTER_MODEL`.
+  Toujours gratuit : `google/gemma-4-31b-it:free`, puis `openrouter/free` en secours. `OPENROUTER_MODEL` n’accepte qu’un identifiant en `:free`.
 - **Sans clé ou hors ligne** (conteneur local), Mnémo le dit et renvoie vers l'aide et le carnet : rien ne casse.
 - La bulle signale que la réponse vient d'une IA et peut se tromper ; les mentions légales décrivent l'envoi.

@@ -4,7 +4,14 @@
 import { SALLES } from '../site/src/data/salles.js'
 
 const API = 'https://openrouter.ai/api/v1/chat/completions'
-const MODELE_PAR_DEFAUT = 'meta-llama/llama-3.3-70b-instruct:free'
+// Uniquement des modèles gratuits : un modèle précis, puis le routeur gratuit d'OpenRouter s'il est indisponible.
+const MODELE_PAR_DEFAUT = 'google/gemma-4-31b-it:free'
+const SECOURS_GRATUIT = 'openrouter/free'
+export const gratuit = id => id === SECOURS_GRATUIT || /:free$/.test(id)
+export function modeles (choisi = process.env.OPENROUTER_MODEL) {
+  // Un modèle payant configuré par erreur est ignoré : rien ne doit être facturé.
+  return [gratuit(choisi ?? '') ? choisi : MODELE_PAR_DEFAUT, SECOURS_GRATUIT]
+}
 const QUESTION_MAX = 300
 
 // Le catalogue réel du musée, pour que Mnémo parle de ce qui est exposé et n'invente pas d'œuvres.
@@ -57,7 +64,7 @@ export default async function handler (req, res) {
       method: 'POST',
       headers: { Authorization: `Bearer ${cle}`, 'Content-Type': 'application/json', 'X-Title': 'Musee des reussites de l Humanite' },
       body: JSON.stringify({
-        model: process.env.OPENROUTER_MODEL || MODELE_PAR_DEFAUT,
+        models: modeles(),
         max_tokens: 220,
         temperature: 0.5,
         messages: [

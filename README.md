@@ -51,7 +51,8 @@ workflow [`deploy.yml`](.github/workflows/deploy.yml) qui construit et envoie le
 - **Cache** : fichiers versionnés de `/assets/` gardés un an (`immutable`), pages toujours revalidées.
 - **Node** : Node 24 pour le build (Actions) ; la version du projet Vercel suffit pour la fonction.
 - **Mnémo et l'IA** : ajouter la variable d'environnement `OPENROUTER_API_KEY` (clé OpenRouter, en secret) et, au
-  besoin, `OPENROUTER_MODEL` pour changer de modèle. La fonction `api/mnemo.mjs` relaie les questions ; sans clé,
+  besoin, `OPENROUTER_MODEL` pour changer de modèle (gratuit seulement : identifiant en `:free`, sinon ignoré ; par défaut
+  `google/gemma-4-31b-it:free`, puis le routeur `openrouter/free` en secours). La fonction `api/mnemo.mjs` relaie les questions ; sans clé,
   Mnémo fonctionne sans répondre aux questions libres.
 
 ## Développement local
