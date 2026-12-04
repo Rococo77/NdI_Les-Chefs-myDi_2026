@@ -8,6 +8,8 @@ import MiroirWebb from '../components/MiroirWebb.vue'
 import GravurePicto from '../components/GravurePicto.vue'
 import TexteDecode from '../components/TexteDecode.vue'
 import SignalAnomalie from '../components/SignalAnomalie.vue'
+import { useEnquete } from '../composables/useEnquete.js'
+import { plaqueDe } from '../lib/enquete.js'
 import { horsRaccourci } from '../composables/useRaccourcis.js'
 
 // L'escape game n'est téléchargé que dans la salle qui l'expose.
@@ -20,6 +22,7 @@ const index = computed(() => SALLES.indexOf(salle.value))
 const oeuvres = computed(() => OEUVRES.filter(o => o.salle === salle.value))
 
 const carnet = useCarnet()
+const { trouvees } = useEnquete()
 // Un souvenir du futur reste effacé tant que le visiteur ne l'a pas ravivé. Ravivé = sauvé dans le carnet.
 const ravives = reactive(new Set())
 const lisible = o => !o.futur || carnet.estSauve(o.id)
@@ -65,7 +68,9 @@ onBeforeUnmount(() => removeEventListener('keydown', clavier))
           <h2 :id="`titre-${o.id}`">{{ o.titre }}</h2>
           <template v-if="lisible(o)">
             <TexteDecode :id="`texte-${o.id}`" :texte="o.texte" :anime="ravives.has(o.id)" />
-            <p v-if="o.plaque" class="plaque">{{ o.plaque }}</p>
+            <p v-if="plaqueDe(o, trouvees)" class="plaque">
+              {{ plaqueDe(o, trouvees).texte }} <span v-if="plaqueDe(o, trouvees).restauree" class="restaure">restaurée</span>
+            </p>
             <p v-if="o.futur" class="statut">Souvenir du futur, ravivé et sauvé dans ton carnet</p>
             <SignalAnomalie :cible="o.id" />
           </template>

@@ -6,6 +6,8 @@ import { signaler } from '../composables/useMascotte.js'
 import { horsRaccourci } from '../composables/useRaccourcis.js'
 import TexteDecode from '../components/TexteDecode.vue'
 import SignalAnomalie from '../components/SignalAnomalie.vue'
+import { useEnquete } from '../composables/useEnquete.js'
+import { plaqueDe } from '../lib/enquete.js'
 import { useStoredGlobal } from '../composables/useStored.js'
 import { MESURES, etatInitial, pas, declencherPic, depasse } from '../lib/sim.js'
 import { creerMusee, renduLogiciel, webglDisponible } from '../lib/musee3d.js'
@@ -25,6 +27,7 @@ const logiciel = !sans3d && renduLogiciel()
 let musee
 
 const carnet = useCarnet()
+const { trouvees } = useEnquete()
 const ravives = reactive(new Set())
 const lisible = o => !o.futur || carnet.estSauve(o.id)
 async function raviver (o) {
@@ -134,10 +137,12 @@ onMounted(() => {
     surProche
   })
   musee.memoire(lisible)
+  musee.reparer(trouvees.value)
   musee.contribution(contribution.value)
   mesurer()
   musee.viser(pos.value)
 })
+watch(trouvees, t => musee?.reparer(t))
 watch(pos, i => {
   if (depuisScene) { depuisScene = false; return }
   musee?.viser(i)
@@ -201,7 +206,9 @@ const titreEtape = e => (e.type === 'atrium' ? 'Atrium' : e.type === 'porte' ? `
         <h2 id="hud-titre">{{ etape.oeuvre.titre }}</h2>
         <template v-if="lisible(etape.oeuvre)">
           <TexteDecode :id="`texte3d-${etape.oeuvre.id}`" :key="etape.oeuvre.id" :texte="etape.oeuvre.texte" :anime="ravives.has(etape.oeuvre.id)" />
-          <p v-if="etape.oeuvre.plaque" class="plaque">{{ etape.oeuvre.plaque }}</p>
+          <p v-if="plaqueDe(etape.oeuvre, trouvees)" class="plaque">
+            {{ plaqueDe(etape.oeuvre, trouvees).texte }} <span v-if="plaqueDe(etape.oeuvre, trouvees).restauree" class="restaure">restaurée</span>
+          </p>
           <SignalAnomalie :key="`signal-${etape.oeuvre.id}`" :cible="etape.oeuvre.id" contexte="3d" />
         </template>
         <div v-else class="brume">
