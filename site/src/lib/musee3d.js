@@ -1,6 +1,6 @@
 // Musée en 3D (three.js) : un atrium central et quatre salles ouvertes sur ses quatre côtés.
 // Marche libre (clavier, souris, tactile) avec collisions, ou visite guidée : la caméra glisse d'œuvre en œuvre par les portes.
-// Chargé uniquement sur /immersion. Rendu à la demande quand rien ne bouge, pixel ratio plafonné, pause hors écran.
+// Chargé uniquement sur /immersion. Rendu à la demande quand rien ne bouge, définition adaptée à l'écran, pause hors écran.
 import {
   ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, CircleGeometry, Color,
   CylinderGeometry, Float32BufferAttribute, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshLambertMaterial,
@@ -26,13 +26,19 @@ const TEINTES = { sante: '#d9a27f', planete: '#94bf8c', numerique: '#86a3d4', es
 const ORIENTATIONS = [Math.PI / 2, 0, -Math.PI / 2, Math.PI]
 const angle = a => Math.atan2(Math.sin(a), Math.cos(a))
 
+// Netteté des textures dessinées : `finesse` multiplie la définition des canvas (les dessins gardent leurs
+// coordonnées logiques), `anisotropie` garde les tableaux nets vus de biais. Réglées par creerMusee selon la machine.
+let finesse = 1
+let anisotropie = 4
 function toile (l, h, dessiner) {
   const c = document.createElement('canvas')
-  c.width = l; c.height = h
-  dessiner(c.getContext('2d'), l, h)
+  c.width = Math.round(l * finesse); c.height = Math.round(h * finesse)
+  const g = c.getContext('2d')
+  g.scale(c.width / l, c.height / h)
+  dessiner(g, l, h)
   const t = new CanvasTexture(c)
   t.colorSpace = SRGBColorSpace
-  t.anisotropy = 4
+  t.anisotropy = anisotropie
   return t
 }
 
@@ -136,6 +142,7 @@ function textePanneau (titre, texte) {
 
 // Écran du boîtier Gardien-Air : trois mesures et un état.
 function dessinerCapteur (g, l, h, { alerte = false, lignes = [] } = {}) {
+  g.setTransform(g.canvas.width / l, 0, 0, g.canvas.height / h, 0, 0)
   g.fillStyle = alerte ? '#3a1414' : '#10201c'; g.fillRect(0, 0, l, h)
   g.fillStyle = alerte ? '#ff9b8a' : '#8fe3c8'; g.font = `600 30px ${SERIF}`
   g.fillText('Gardien-Air', 22, 44)
@@ -157,11 +164,15 @@ const mat = (couleur, extra = {}) => new MeshLambertMaterial({ color: new Color(
 /** Crée la scène dans `canvas`. `etapes` : [{ type: 'atrium'|'porte'|'oeuvre', salle?, oeuvre?, i }].
  * `surClic(i)` : œuvre cliquée ; `surProche(i)` : étape devant laquelle le visiteur s'est arrêté en marchant. */
 export function creerMusee (canvas, etapes, { calme = false, logiciel = false, surClic = () => {}, surProche = () => {} } = {}) {
-  // Performance : antialiasing seulement sur écran standard, résolution plafonnée puis adaptée à la machine.
+  // Netteté : rendu à la densité réelle de l'écran (plafonnée à 2), antialiasing, textures en haute définition.
+  // La résolution baisse ensuite seulement si la machine peine (voir adapter).
   // Rendu logiciel (sans GPU) : définition réduite, pas d'antialiasing, pas d'ambiance animée.
-  const renderer = new WebGLRenderer({ canvas, antialias: !logiciel && devicePixelRatio < 1.5, powerPreference: 'default' })
-  let ratio = logiciel ? 0.6 : Math.min(devicePixelRatio, 1.25)
+  const renderer = new WebGLRenderer({ canvas, antialias: !logiciel, powerPreference: logiciel ? 'default' : 'high-performance' })
+  const mobile = matchMedia('(pointer: coarse)').matches
+  let ratio = logiciel ? 0.6 : Math.min(devicePixelRatio, 2)
   renderer.setPixelRatio(ratio)
+  finesse = logiciel ? 0.6 : mobile ? 1.2 : 1.6
+  anisotropie = logiciel ? 1 : renderer.capabilities.getMaxAnisotropy()
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.outputColorSpace = SRGBColorSpace
 
@@ -368,7 +379,7 @@ export function creerMusee (canvas, etapes, { calme = false, logiciel = false, s
 
     // Gardien-Air : boîtier sur le mur d'entrée, côté salle ; écran et voyant mis à jour en direct.
     const ecran = document.createElement('canvas')
-    ecran.width = 256; ecran.height = 288
+    ecran.width = Math.round(256 * finesse); ecran.height = Math.round(288 * finesse)
     const texEcran = new CanvasTexture(ecran)
     texEcran.colorSpace = SRGBColorSpace
     const boitier = new Group()
@@ -387,7 +398,7 @@ export function creerMusee (canvas, etapes, { calme = false, logiciel = false, s
       groupe.position.set(3.2, 0, EP / 2 + 0.01)
       boite(groupe, 1.9, 2.5, 0.08, mat('#f4efe4'), 0, 2, 0.04)
       const toileV = document.createElement('canvas')
-      toileV.width = 768; toileV.height = 768
+      toileV.width = toileV.height = Math.round(768 * finesse)
       const tex = new CanvasTexture(toileV)
       tex.colorSpace = SRGBColorSpace
       const texte = new Mesh(new PlaneGeometry(1.6, 1.6), new MeshBasicMaterial({ map: tex }))
@@ -514,13 +525,16 @@ ${shader.vertexShader}`.replace('#include <begin_vertex>',
   let activite = performance.now()
   const durees = []
   // Résolution adaptative : si les images actives dépassent ~25 ms, on baisse la définition.
+  // Les pauses (onglet en arrière-plan, reprise après inactivité) ne comptent pas : seule la médiane juge.
   function adapter (duree) {
+    if (duree > 120) return
     durees.push(duree)
     if (durees.length < 40) return
-    const moyenne = durees.reduce((a, b) => a + b) / durees.length
+    const mediane = durees.sort((a, b) => a - b)[durees.length >> 1]
     durees.length = 0
-    if (moyenne > 25 && ratio > 0.6) {
-      ratio = Math.max(0.6, ratio - 0.25)
+    const plancher = logiciel ? 0.6 : 0.85
+    if (mediane > 25 && ratio > plancher) {
+      ratio = Math.max(plancher, ratio - 0.25)
       renderer.setPixelRatio(ratio)
     }
   }
@@ -640,6 +654,7 @@ ${shader.vertexShader}`.replace('#include <begin_vertex>',
   function ecrireVitrine (texte) {
     if (!vitrine) return
     const g = vitrine.toile.getContext('2d')
+    g.setTransform(vitrine.toile.width / 768, 0, 0, vitrine.toile.height / 768, 0, 0)
     g.clearRect(0, 0, 768, 768)
     g.fillStyle = '#f6f1e6'; g.fillRect(0, 0, 768, 768)
     g.fillStyle = '#2f7a8c'; g.font = `600 56px ${SERIF}`
