@@ -10,7 +10,7 @@ import { useEnquete } from '../composables/useEnquete.js'
 import { plaqueDe } from '../lib/enquete.js'
 import { useStoredGlobal } from '../composables/useStored.js'
 import { MESURES } from '../lib/sim.js'
-import { PAS_H, nouveauGardien, mesurer as mesurer1, forcerPic } from '../lib/gardien.js'
+import { PAS_H, flotte, mesurer as mesurer1, forcerPic } from '../lib/gardien.js'
 import { creerMusee, renduLogiciel, webglDisponible } from '../lib/musee3d.js'
 import { creerAmbiance } from '../lib/ambiance.js'
 
@@ -48,7 +48,7 @@ async function raviver (o) {
 // 1 trame = 2 s réelles = 10 min simulées. Pause possible (RGAA 13.8).
 const PAS_MS = 2000
 let heure = new Date().getHours() + new Date().getMinutes() / 60
-const capteurs = shallowRef(SALLES.map((s, r) => nouveauGardien({ id: `GA-0${r + 1}00`, emplacement: s.nom, decalage: r * 1.7 })))
+const capteurs = shallowRef(flotte(SALLES))
 const capteursEnPause = ref(false)
 const fmt = (k, v) => `${v.toLocaleString('fr-FR', { minimumFractionDigits: MESURES[k].decimales, maximumFractionDigits: MESURES[k].decimales })} ${MESURES[k].unite}`
 function afficher () {
