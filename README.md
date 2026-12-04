@@ -130,6 +130,26 @@ titres hiérarchisés, régions `aria-live`, contrastes clair et sombre, aucune 
 | Data Detective | `/visite` | [doc/defis/data-detective.md](doc/defis/data-detective.md) |
 | Bug dans la matrice | partout : à vous de trouver | [doc/defis/bug-dans-la-matrice.md](doc/defis/bug-dans-la-matrice.md) (à lire **après** l'évaluation) |
 
+## Défi CESI — Mascotte
+
+**Concept** : Mnémo, petit robot conservateur du musée, en bas à droite de toutes les pages. Il guide le visiteur dont les
+souvenirs du futur s'effacent : il connaît la page, l'état de la visite, et sait se taire.
+
+**Scénario de test (3 à 5 minutes)** sur https://ndi-2026-les-chefs-mydi.bytenorth.fr :
+
+1. **Tâche principale** : ouvrir une salle (`/salles/sante`). Mnémo présente la salle et propose « Aller au souvenir qui
+   s'efface » : un clic fait défiler jusqu'à l'œuvre concernée.
+2. **Erreur ou blocage** : `/collection`, taper « zzz » dans la recherche. Aucune œuvre : Mnémo propose « Effacer les
+   filtres ». Autre cas : dans `/salles/numerique`, vitrine verrouillée, donner deux mauvaises réponses : Mnémo donne un indice.
+3. **Inactivité** : ne plus toucher la page 30 s (réglage « Normale », 20 s en Mode Clippy), Mnémo relance avec un conseil.
+4. **Réussite** : ouvrir un verrou de la vitrine ou consigner une faille dans le carnet : Mnémo félicite.
+5. **Contrôle** : boutons « Réduire » et « Me taire » dans la bulle (ou touche `m`). « Réglages » : curseur de bavardage
+   Muette, Discrète, Normale, **Mode Clippy** (bonus, relances toutes les 20 s). Recharger la page : le réglage est gardé
+   (`localStorage`). Cliquer sur le robot pour le rappeler.
+
+Accessible au clavier (`?` ouvre l'aide, Échap ferme), sans son, animations coupées si `prefers-reduced-motion`.
+Il répond aussi aux questions libres (IA gratuite côté serveur). Détails : [doc/defis/mascotte.md](doc/defis/mascotte.md).
+
 ## Licence
 
 MIT, voir [LICENSE](LICENSE).

@@ -73,7 +73,7 @@ watch(() => route.fullPath, async () => {
   }
 }, { immediate: true })
 
-// Inactivité : rappel utile en normal (60 s), harcèlement assumé en mode Clippy (20 s).
+// Inactivité : rappel utile en normal (30 s), harcèlement assumé en mode Clippy (20 s).
 let minuteur
 const RELANCES = [
   'Tu es toujours là ? Les souvenirs du futur s’effacent…',
@@ -94,7 +94,7 @@ function relancer () {
     const liste = niveau.value === 3 ? RELANCES_CLIPPY : RELANCES
     dire(liste[Math.floor(Math.random() * liste.length)], niveau.value === 3 ? 3 : 2)
     relancer()
-  }, niveau.value === 3 ? 20000 : 60000)
+  }, niveau.value === 3 ? 20000 : 30000)
 }
 const activite = () => relancer()
 
