@@ -90,28 +90,59 @@ function deposer () {
 }
 
 const aller = d => { pos.value = Math.min(etapes.length - 1, Math.max(0, pos.value + d)) }
+
+// Marche libre : flèches ou touches physiques W A S D (Z Q S D en AZERTY), tenues enfoncées.
+// Sans 3D, les flèches gardent la visite étape par étape.
+const CLES = { ArrowUp: 'avant', KeyW: 'avant', ArrowDown: 'arriere', KeyS: 'arriere', KeyA: 'gauche', KeyD: 'droite', ArrowLeft: 'tourneG', ArrowRight: 'tourneD' }
+const pousser = (nom, actif) => musee?.pousser(nom, actif)
+const toutRelacher = () => Object.values(CLES).forEach(nom => pousser(nom, false))
 function clavier (e) {
   if (horsRaccourci(e)) return
-  if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); aller(1) }
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); aller(-1) }
+  if (!musee) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); aller(1) }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); aller(-1) }
+    return
+  }
+  if (!CLES[e.code]) return
+  e.preventDefault()
+  pousser(CLES[e.code], true)
+}
+const lacher = e => { if (CLES[e.code]) pousser(CLES[e.code], false) }
+const PAD = [
+  { nom: 'tourneG', signe: '↶', zone: 'g' }, { nom: 'avant', signe: '▲', zone: 'h' },
+  { nom: 'tourneD', signe: '↷', zone: 'd' }, { nom: 'arriere', signe: '▼', zone: 'b' }
+]
+
+// En marchant, l'œuvre devant laquelle on s'arrête devient l'étape courante, sans déplacer la caméra.
+let depuisScene = false
+function surProche (i) {
+  if (pos.value === i) return
+  depuisScene = true
+  pos.value = i
 }
 onMounted(() => {
   addEventListener('keydown', clavier)
+  addEventListener('keyup', lacher)
+  addEventListener('blur', toutRelacher)
   mesurer()
   lancerCapteurs()
   if (sans3d) return
   musee = creerMusee(toile.value, etapes, {
     calme: matchMedia('(prefers-reduced-motion: reduce)').matches,
     logiciel,
-    surClic: i => { pos.value = i }
+    surClic: i => { pos.value = i },
+    surProche
   })
   musee.memoire(lisible)
   musee.contribution(contribution.value)
   mesurer()
   musee.viser(pos.value)
 })
-watch(pos, i => musee?.viser(i))
-onBeforeUnmount(() => { removeEventListener('keydown', clavier); clearInterval(minuteur); musee?.detruire() })
+watch(pos, i => {
+  if (depuisScene) { depuisScene = false; return }
+  musee?.viser(i)
+})
+onBeforeUnmount(() => { removeEventListener('keydown', clavier); removeEventListener('keyup', lacher); removeEventListener('blur', toutRelacher); clearInterval(minuteur); musee?.detruire() })
 const titreEtape = e => (e.type === 'atrium' ? 'Atrium' : e.type === 'porte' ? `Entrée : ${e.salle.nom}` : `${e.oeuvre.annee}, ${e.oeuvre.titre}`)
 </script>
 
@@ -121,6 +152,15 @@ const titreEtape = e => (e.type === 'atrium' ? 'Atrium' : e.type === 'porte' ? `
 
     <div class="vue3d">
       <canvas v-if="!sans3d" ref="toile" aria-hidden="true" />
+      <div v-if="!sans3d" class="pad" aria-hidden="true">
+        <button
+          v-for="b in PAD" :key="b.nom" type="button" tabindex="-1" :class="b.zone"
+          @pointerdown.prevent="pousser(b.nom, true)" @pointerup="pousser(b.nom, false)"
+          @pointerleave="pousser(b.nom, false)" @pointercancel="pousser(b.nom, false)" @contextmenu.prevent
+        >
+          {{ b.signe }}
+        </button>
+      </div>
       <p v-else class="sans3d">Ton navigateur n’affiche pas la 3D (WebGL). Le cartel ci-dessous et les commandes permettent quand même toute la visite.</p>
       <nav class="commandes" aria-label="Se déplacer dans le musée">
         <button type="button" class="secondary" :disabled="pos === 0" @click="aller(-1)">Reculer</button>
@@ -141,7 +181,7 @@ const titreEtape = e => (e.type === 'atrium' ? 'Atrium' : e.type === 'porte' ? `
       <template v-if="etape.type === 'atrium'">
         <p class="numero">Atrium</p>
         <h2 id="hud-titre">Bienvenue au musée</h2>
-        <p>{{ SALLES.length }} salles s’ouvrent autour de l’atrium. La sphère au centre garde tes souvenirs de 2046. Avance pour entrer dans la première salle.</p>
+        <p>{{ SALLES.length }} salles s’ouvrent autour de l’atrium. La sphère au centre garde tes souvenirs de 2046. Promène-toi librement ou avance d’œuvre en œuvre.</p>
         <form class="deposer" @submit.prevent="deposer">
           <label for="ma-reussite">Et toi, quelle réussite veux-tu voir exposée en 2046 ?</label>
           <div class="ligne">
@@ -186,6 +226,7 @@ const titreEtape = e => (e.type === 'atrium' ? 'Atrium' : e.type === 'porte' ? `
 
     <p class="visually-hidden" aria-live="polite">Étape {{ pos + 1 }} sur {{ etapes.length }} : {{ titreEtape(etape) }}</p>
     <p v-if="logiciel" class="aide3d">Ton navigateur dessine la 3D sans carte graphique : qualité réduite pour rester fluide. Active « l’accélération graphique » dans ses paramètres pour en profiter pleinement.</p>
-    <p class="aide3d">Flèches du clavier ou boutons pour avancer. <RouterLink to="/salles/sante">Préférer la visite classique</RouterLink></p>
+    <p v-if="!sans3d" class="aide3d">Marche avec les flèches ou Z Q S D, regarde autour en faisant glisser la scène. La liste et les boutons t’emmènent devant chaque œuvre. <RouterLink to="/salles/sante">Préférer la visite classique</RouterLink></p>
+    <p v-else class="aide3d">Flèches du clavier ou boutons pour avancer. <RouterLink to="/salles/sante">Préférer la visite classique</RouterLink></p>
   </div>
 </template>

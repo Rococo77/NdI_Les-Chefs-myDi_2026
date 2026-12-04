@@ -69,11 +69,11 @@ doc/                  énoncés, sélection, notes de rendu des défis, captures
 ## Fonctionnalités
 
 - **Prologue** : première visite, une requête à une IA déclenche un saut en 2046 (trois visions) puis le retour en 2026. Rejouable depuis l'accueil, passable à tout moment.
-- **Musée en 3D** (`/immersion`, three.js) : un atrium et quatre salles, médaillons gravés, boîtiers Gardien-Air, poussière de mémoire. Navigation aux flèches, aux boutons, à la liste ou au clic. La scène est décorative : le cartel et les commandes portent tout le contenu pour les lecteurs d'écran. three.js n'est chargé que sur cette page.
-- **4 salles thématiques**, 20 œuvres : faits réels 2006-2026 et souvenirs du futur 2026-2046, chacune avec sa gravure.
+- **Musée en 3D** (`/immersion`, three.js) : un atrium et quatre salles, tableaux encadrés, une sculpture par salle, boîtiers Gardien-Air, poussière de mémoire. Marche libre avec collisions (flèches ou Z Q S D, glisser pour regarder, croix tactile) ; le cartel suit l'œuvre devant laquelle on s'arrête. Visite guidée aux boutons, à la liste ou au clic. La scène est décorative : le cartel et les commandes portent tout le contenu pour les lecteurs d'écran. three.js n'est chargé que sur cette page.
+- **4 salles thématiques**, 32 œuvres : faits réels 2006-2026 et souvenirs du futur 2026-2046, chacune avec sa gravure.
 - **Navigation mobile** : menu burger (bouton à `aria-expanded`, Échap referme et rend le focus).
 - **Collection complète** (`/collection`) : recherche sans accents, filtres par salle et par période, filtres conservés dans l'adresse.
-- **Atrium et salles** : la 3D est un vrai bâtiment, un atrium à verrière et colonnes, avec les 4 salles ouvertes sur ses côtés. La caméra entre et sort par les portes.
+- **Atrium et salles** : la 3D est un vrai bâtiment, un atrium à verrière et colonnes, avec les 4 salles ouvertes sur ses côtés. On s'y promène librement ; en visite guidée, la caméra entre et sort par les portes.
 - **Vitrine des Nuitudiants** : depuis l'atrium, le visiteur dépose la réussite qu'il veut voir en 2046 ; elle est exposée sur le mur de l'atrium (gardée dans le navigateur).
 - **Carnet d'enquête** : un bouton « Quelque chose cloche ? » sur chaque cartel ; l'accueil suit les failles de mémoire trouvées, sans les dévoiler.
 - **Gardien-Air dans chaque salle 3D** : boîtier mural à écran et voyant, mesures en direct ; un dépassement baisse et refroidit la lumière de la salle.

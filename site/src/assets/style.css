@@ -431,7 +431,19 @@ input[type="text"], input[type="search"], select, textarea { border: 0; border-r
   position: relative; height: min(58svh, 42rem); overflow: hidden; border-radius: 0 0 3rem 3rem;
   background: radial-gradient(ellipse at 50% 30%, #1f2a26, #0b100e 75%); box-shadow: inset 0 -30px 60px rgb(0 0 0 / .5);
 }
-.vue3d canvas { display: block; width: 100%; height: 100%; cursor: pointer; touch-action: pan-y; }
+.vue3d canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.vue3d canvas:active { cursor: grabbing; }
+/* Croix de marche (souris et tactile) ; au clavier, flèches et Z Q S D font la même chose. */
+.pad {
+  position: absolute; z-index: 3; right: 1.1rem; bottom: 1.1rem; display: grid; gap: .3rem;
+  grid-template: ". h ." 2.6rem "g b d" 2.6rem / 2.6rem 2.6rem 2.6rem;
+}
+.pad button {
+  padding: 0; min-height: 0; border-radius: 50%; font-size: 1.1rem; line-height: 1; touch-action: none; user-select: none;
+  background: color-mix(in srgb, var(--argile) 85%, transparent); color: var(--encre); box-shadow: 0 6px 16px rgb(0 0 0 / .35);
+}
+.pad button:active { transform: scale(.94); }
+.pad .h { grid-area: h; } .pad .g { grid-area: g; } .pad .b { grid-area: b; } .pad .d { grid-area: d; }
 .vue3d::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(5 9 8 / .6) 100%); }
 .sans3d { position: absolute; inset: 0; display: grid; place-items: center; padding: 2rem; margin: 0; max-width: none; text-align: center; color: #e8f3f1; }
 .hud {
@@ -458,6 +470,7 @@ input[type="text"], input[type="search"], select, textarea { border: 0; border-r
   .commandes .aller { flex: 1; min-width: 0; }
   .commandes select { width: 100%; max-width: none; }
   .commandes button { padding-inline: .9rem; }
+  .pad { bottom: 4.6rem; right: .75rem; }
 }
 
 /* Écrans moyens et petits */

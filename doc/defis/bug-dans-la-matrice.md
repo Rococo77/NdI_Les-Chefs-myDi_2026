@@ -20,7 +20,7 @@ du futur s'effacent**. Les incohérences sont des « bugs de mémoire » : la r�
 
 ## Mécanisme d'enquête
 
-- **Carnet d'enquête** : chaque cartel (en salle et en 3D) porte un bouton « Quelque chose cloche ? ». Il existe sur les 20 œuvres,
+- **Carnet d'enquête** : chaque cartel (en salle et en 3D) porte un bouton « Quelque chose cloche ? ». Il existe sur les 32 œuvres,
   il ne valide que les 6 failles réelles. Le retour dit seulement « consignée » ou « rien d'anormal, observe encore » : jamais où chercher.
   Le pied de page (« Cette date cloche ? ») et la salle introuvable (« Cette salle devrait-elle exister ? ») ont leur propre bouton.
 - L'accueil affiche la progression (x sur 6) et la description des seules failles déjà trouvées. Mnémo félicite à chaque faille.
